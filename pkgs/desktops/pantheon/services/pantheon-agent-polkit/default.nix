@@ -18,15 +18,16 @@
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "pantheon-agent-polkit";
-  version = "8.1.0";
+  version = "8.1.0-unstable-2026-11-25";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "pantheon-agent-polkit";
-    rev = version;
-    hash = "sha256-ge/RZhzujI++ye7Gka/28W9CQjbmy+/5NstjqcVDUXw=";
+    rev = "8a3785a4ccaf7f063fc8e5967fd9923725f8592e";
+    hash = "sha256-71oHz9cMLRTw1THIPgQbVdu3nbZg2BtGprKcU1oJnTE=";
   };
 
   nativeBuildInputs = [

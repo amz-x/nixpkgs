@@ -17,15 +17,16 @@
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-terminal";
-  version = "8.1.0";
+  version = "8.1.0-unstable-2026-11-26";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "terminal";
-    tag = version;
-    hash = "sha256-npPuanin2WKuIAVbvGwBf5fGHYp7LKGac+s+28apaLU=";
+    rev = "f76f862324b82e0fd47a574aac9da98b1403550f";
+    hash = "sha256-4p6AtDzH5YICZgo25DOpxoneQ11PWUq5GSbxw8nYxuQ=";
   };
 
   nativeBuildInputs = [

@@ -24,15 +24,16 @@
   ctags,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-code";
-  version = "8.4.0";
+  version = "8.4.0-unstable-2026-11-29";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "code";
-    tag = version;
-    hash = "sha256-2ZxYzSBncQMEpYdM75bicMBG5XLtVNLmUu811T4OZS4=";
+    rev = "dc3b627a2a0419d42bda8c97fe1527699f90a59b";
+    hash = "sha256-165FS/aG9XNLz8Lj7p59qC2S4Pqh4SzSOXxkgJda5Lk=";
   };
 
   strictDeps = true;

@@ -19,18 +19,22 @@
   switchboard,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-network";
-  version = "8.2.0";
+  version = "8.2.0-unstable-2026-12-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "switchboard-plug-network";
-    rev = version;
-    hash = "sha256-H43mRPEujs6A4Bk2uC3mP91Hp5I8gojaagoXUT/5eW8=";
+    rev = "118e7a7b3f8d395feeeea33f20901d1e13ec1578";
+    hash = "sha256-1/ch3H7pj2jrztWDRkb7lyhh1Q17gN7EArVbyu7yGW4=";
   };
 
   patches = [
+    # Launch nm-connection-editor from the store for the edit connections,
+    # advanced settings and VPN pages, since networkmanagerapplet isn't on
+    # PATH in the session.
     (replaceVars ./fix-paths.patch {
       inherit networkmanagerapplet;
     })

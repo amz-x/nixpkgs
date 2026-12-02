@@ -26,15 +26,16 @@
   elementary-settings-daemon,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-about";
-  version = "8.2.3";
+  version = "8.2.3-unstable-2026-12-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-system";
-    tag = version;
-    hash = "sha256-skuMgLZTkJEWrmDGwSuCivsJrvKIUYT2YISYj7/BVe4=";
+    rev = "386017803ee9872e075d2015b1d5d3fd1e37b402";
+    hash = "sha256-B6RrQTP8xyXgg7Hga7fJWg6KKqzvKhFF2ggdIH3bKjA=";
   };
 
   nativeBuildInputs = [

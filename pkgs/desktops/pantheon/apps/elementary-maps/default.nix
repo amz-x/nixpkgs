@@ -19,13 +19,14 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-maps";
-  version = "9.0.0";
+  version = "9.0.0-unstable-2026-11-28";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "maps";
-    rev = finalAttrs.version;
-    hash = "sha256-ZXJp6LoR7+3v6Gqs2y04M/+UJN2CTpijHnJozd4fAls=";
+    rev = "b6c629d4fc82fc78af0124e9476b73d8c67f1aeb";
+    hash = "sha256-ZROmZrKtdeLCL9I2MuqU6i6C9mVoJo+ta7FexdBM7MI=";
   };
 
   strictDeps = true;

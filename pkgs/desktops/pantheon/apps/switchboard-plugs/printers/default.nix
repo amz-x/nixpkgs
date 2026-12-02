@@ -16,15 +16,16 @@
   switchboard,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-printers";
-  version = "8.0.2";
+  version = "8.0.2-unstable-2026-12-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-printers";
-    tag = version;
-    hash = "sha256-oqdmARZamTbMwpKKmyVZflYLCd0Qf5iE5lHSMfdPGA8=";
+    rev = "156f11e01ab804cf565c709cf1cdf2acfbb33715";
+    hash = "sha256-zjwabZZLIci6HjWYcQmKxZBCP5t9NBpsowqm8kvdzOs=";
   };
 
   nativeBuildInputs = [
@@ -55,5 +56,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];
   };
-
 }

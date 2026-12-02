@@ -3,7 +3,6 @@
   stdenv,
   fetchFromGitHub,
   nix-update-script,
-  replaceVars,
   meson,
   ninja,
   pkg-config,
@@ -17,25 +16,19 @@
   gnome-settings-daemon,
   glib,
   gala, # needed for gestures support
-  touchegg,
 }:
 
 stdenv.mkDerivation rec {
   pname = "switchboard-plug-mouse-touchpad";
-  version = "8.1.0";
+  version = "8.1.0-unstable-2026-12-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-mouse-touchpad";
-    tag = version;
-    hash = "sha256-KfaC1yfsL3GowcjqqwPpYQ6DJIoO7ejl0y3IQ4Gtdj8=";
+    rev = "a605a48b231391ffd58440ad941d57b51ac3dd98";
+    hash = "sha256-gvOzCAARuCnYdSA5ns0Hh4mRY9j/Nyvn1UC6B5G6ikI=";
   };
-
-  patches = [
-    (replaceVars ./fix-paths.patch {
-      touchegg = touchegg;
-    })
-  ];
 
   nativeBuildInputs = [
     gettext # msgfmt
@@ -54,7 +47,6 @@ stdenv.mkDerivation rec {
     libxml2
     gnome-settings-daemon
     switchboard
-    touchegg
   ];
 
   passthru = {

@@ -17,15 +17,16 @@
   switchboard,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-sound";
-  version = "8.0.3";
+  version = "8.0.3-unstable-2026-12-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-sound";
-    tag = version;
-    hash = "sha256-jiaxb8aQuGrPcIaR28L2i2J3z4eL+OdrbCJ/abuXvuY=";
+    rev = "1168722133131589062024835e49676ca54310a8";
+    hash = "sha256-BkSNx8YhbY3W86bkVrVIgNSlb2ECztiN3xyV4v5I3VY=";
   };
 
   nativeBuildInputs = [
