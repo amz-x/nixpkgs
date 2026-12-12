@@ -16,15 +16,16 @@
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-capnet-assist";
-  version = "9.0.0";
+  version = "9.0.0-unstable-2026-12-11";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "capnet-assist";
-    rev = version;
-    hash = "sha256-IEitFJnQECEkT8eafPZ+9hPQuWoTbqfsoUh1zUfOHYM=";
+    rev = "460a45ae579d77908f1a2385a4f2bf5ffd82ac98";
+    hash = "sha256-mCcHColzLxEim/7P/e+1WskyBe00pw+6lg/YHIHA7d4=";
   };
 
   nativeBuildInputs = [

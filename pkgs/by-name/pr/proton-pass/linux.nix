@@ -1,5 +1,8 @@
 {
   stdenvNoCC,
+  stdenv,
+  autoPatchelfHook,
+  libxkbcommon,
   dpkg,
   makeWrapper,
   electron,
@@ -23,6 +26,13 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     dpkg
     makeWrapper
     asar
+    autoPatchelfHook
+  ];
+
+  # Native module loaded from app.asar.unpacked
+  buildInputs = [
+    libxkbcommon
+    (lib.getLib stdenv.cc.cc)
   ];
 
   src = passthru.sources.${stdenvNoCC.hostPlatform.system};
@@ -34,9 +44,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   preInstall = ''
     asar extract usr/lib/proton-pass/resources/app.asar tmp
     rm usr/lib/proton-pass/resources/app.asar
-    substituteInPlace tmp/.webpack/main/index.js \
+    substituteInPlace tmp/.webpack/main/index.cjs \
       --replace-fail "process.resourcesPath" "'$out/share/proton-pass'"
-    asar pack tmp/ usr/lib/proton-pass/resources/app.asar
+    rm -r usr/lib/proton-pass/resources/app.asar.unpacked
+    asar pack --unpack "*.node" tmp/ usr/lib/proton-pass/resources/app.asar
     rm -fr tmp
   '';
 
@@ -44,7 +55,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook preInstall
     mkdir -p $out/share/proton-pass
     cp -r usr/share/ $out/
-    cp -r usr/lib/proton-pass/resources/{app.asar,assets} $out/share/proton-pass/
+    cp -r usr/lib/proton-pass/resources/{app.asar,app.asar.unpacked,assets} $out/share/proton-pass/
     runHook postInstall
   '';
 

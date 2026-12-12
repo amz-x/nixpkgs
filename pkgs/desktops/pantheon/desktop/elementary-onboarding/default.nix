@@ -12,22 +12,23 @@
   elementary-settings-daemon,
   glib,
   gnome-settings-daemon,
-  granite7,
+  granite9,
   gtk4,
   libadwaita,
   libgee,
   pantheon-wayland,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-onboarding";
-  version = "8.1.0";
+  version = "8.1.0-unstable-2026-12-03";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "onboarding";
-    rev = version;
-    hash = "sha256-y5qMZoVqFpE3d6PRKDO1ldMULCaH3S4phJgAMhY2dSg=";
+    rev = "f121b08d088fe76e31cf5aa286f186b1d44392ee";
+    hash = "sha256-ugJNaG5Qaenlr5yqUMzzIMYbhQEF14OtkuUGGaJbE1I=";
   };
 
   nativeBuildInputs = [
@@ -43,7 +44,7 @@ stdenv.mkDerivation rec {
     elementary-settings-daemon # settings schema
     glib
     gnome-settings-daemon # org.gnome.settings-daemon.plugins.color
-    granite7
+    granite9
     gtk4
     libadwaita
     libgee

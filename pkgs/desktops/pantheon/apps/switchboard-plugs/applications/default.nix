@@ -16,15 +16,16 @@
   flatpak,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-applications";
-  version = "8.3.0";
+  version = "8.3.0-unstable-2026-12-08";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-applications";
-    tag = version;
-    hash = "sha256-2sa6D+vOQidFwBBiqFioOocN//3A3RLKX7w0U62K4oI=";
+    rev = "acac1554a6df04c01681a2ac5d482cc0fe1e7feb";
+    hash = "sha256-LcPO4mepAy7OEbP0GTxQqwCNw5XZE1KWCB/sHih8e1I=";
   };
 
   nativeBuildInputs = [

@@ -16,16 +16,22 @@
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-notifications";
-  version = "8.1.2";
+  version = "8.1.2-unstable-2026-12-11";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "notifications";
-    tag = version;
-    hash = "sha256-qod76RSsCO9NvjnYTLRW6P1UyR1K6Uu9fEjU2WgHUWk=";
+    rev = "b9202b189ed97c6cbb772b201da869cd42fb8e7f";
+    hash = "sha256-G66DTrhbKAZolx1VKys/4LQpp2GgYK1vUU3PHXgABZg=";
   };
+
+  patches = [
+    # Close button icon inherits the dark .osd fg in dark mode on a black background
+    ./fix-close-button-dark-icon.patch
+  ];
 
   strictDeps = true;
 

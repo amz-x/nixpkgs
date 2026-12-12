@@ -15,15 +15,16 @@
   wrapGAppsHook3,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "contractor";
-  version = "0.3.5";
+  version = "0.3.5-unstable-2026-12-11";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "contractor";
-    rev = version;
-    hash = "sha256-S6HFX4pyWasrxPkplVh2FJ0XoAqiDc7lNQjQT//hHOs=";
+    rev = "87de13ae62af0165f75d9cc39044e273323e40fd";
+    hash = "sha256-DFdwYAFc0ElMfJqYpVfMFZvqBTNF0D4CFo0tmjBe49o=";
   };
 
   nativeBuildInputs = [

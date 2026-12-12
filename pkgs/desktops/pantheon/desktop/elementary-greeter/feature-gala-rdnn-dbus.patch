@@ -1,0 +1,22 @@
+--- a/src/DesktopIntegration.vala
++++ b/src/DesktopIntegration.vala
+@@ -3,7 +3,7 @@
+  * SPDX-License-Identifier: GPL-3.0-or-later
+  */
+ 
+-[DBus (name="org.pantheon.gala.DesktopIntegration")]
++[DBus (name="io.elementary.gala.DesktopIntegration")]
+ public interface Greeter.DesktopIntegration : GLib.Object {
+     public struct RunningApplication {
+         string app_id;
+--- a/src/Widgets/CapsLockRevealer.vala
++++ b/src/Widgets/CapsLockRevealer.vala
+@@ -12,7 +12,7 @@
+ 
+     construct {
+         try {
+-            desktop_integration = Bus.get_proxy_sync (BusType.SESSION , "org.pantheon.gala", "/org/pantheon/gala/DesktopInterface");
++            desktop_integration = Bus.get_proxy_sync (BusType.SESSION , "io.elementary.gala", "/io/elementary/gala/DesktopInterface");
+             desktop_integration.caps_lock_state_changed.connect (() => update_visibility.begin ());
+             desktop_integration.num_lock_state_changed.connect (() => update_visibility.begin ());
+         } catch (Error e) {

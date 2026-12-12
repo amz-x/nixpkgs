@@ -20,15 +20,16 @@
   switchboard,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-security-privacy";
-  version = "8.0.2";
+  version = "8.0.2-unstable-2026-12-08";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-security-privacy";
-    tag = version;
-    hash = "sha256-OlLeeS0b4IMCvOMyHlIRaQl11ivn4Y2+vYdXOzIlvaw=";
+    rev = "503bc5702d54d2531fac44fbb60bac134f3ffac9";
+    hash = "sha256-g7XDzT3UiBG9mq5t9HZm31TgffACJ3XY3ExKjiwbAn8=";
   };
 
   nativeBuildInputs = [

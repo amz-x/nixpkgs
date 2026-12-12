@@ -20,15 +20,16 @@
   libx11,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-wacom";
-  version = "8.0.2";
+  version = "8.0.2-unstable-2026-12-08";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-wacom";
-    tag = version;
-    hash = "sha256-LA3sOY5ENaSO99AMLAqPryEfyPsKwcatzZoGOhbvCJY=";
+    rev = "3ce1906d0df82585b53e00f4f692330a44624f15";
+    hash = "sha256-TGRB/FTpCH9fqKv3eJuIjdQ0yriFx++26w/OIBUA+V0=";
   };
 
   nativeBuildInputs = [

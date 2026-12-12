@@ -17,15 +17,16 @@
   elementary-notifications,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "switchboard-plug-notifications";
-  version = "8.0.1";
+  version = "8.0.1-unstable-2026-12-03";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-notifications";
-    tag = version;
-    hash = "sha256-MYvSru/78jMhc1Rk8YuztajEdmRRssCFN7IMUHWzW78=";
+    rev = "0acd91e56495ce5d8936d2ddbbece82ab647f698";
+    hash = "sha256-lJkYgIC3qDex88nf9gyftWLMV8PJtRn4L4zlkOWdEL4=";
   };
 
   nativeBuildInputs = [

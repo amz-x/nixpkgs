@@ -17,15 +17,16 @@
   libadwaita,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-music";
-  version = "9.0.0";
+  version = "9.0.0-unstable-2026-11-24";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "music";
-    rev = version;
-    hash = "sha256-q8FPylLh4B4k9Sr8CFaismJU9SfPZaS19ANLC3SBsE8=";
+    rev = "2982dc570e8f3ba5c2cede2af69c252d6fe9ca97";
+    hash = "sha256-qUIcttjTQB5ZvQIKgDC3dDPF5lmG0bkN91KPJO0ocJM=";
   };
 
   nativeBuildInputs = [

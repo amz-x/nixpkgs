@@ -9,22 +9,23 @@
   vala,
   gtk4,
   glib,
-  granite7,
+  granite9,
   libadwaita,
   libgee,
   wrapGAppsHook4,
   appstream,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-feedback";
-  version = "8.1.1";
+  version = "8.1.1-unstable-2026-12-11";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "feedback";
-    tag = version;
-    hash = "sha256-vg692o0OkEQqtKSLZDLztL/D0YO5WUOBVKe4RDxSEFM=";
+    rev = "fc732e53d59f09e7d79afe3f14e6918302a82933";
+    hash = "sha256-BbWyjxi1guJsZlEj3Dk2cZAGge0nvyVZkr7h+2J6c3I=";
   };
 
   patches = [
@@ -45,7 +46,7 @@ stdenv.mkDerivation rec {
 
   buildInputs = [
     appstream
-    granite7
+    granite9
     gtk4
     libadwaita
     libgee

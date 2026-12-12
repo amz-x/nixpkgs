@@ -15,15 +15,16 @@
   libgee,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-calculator";
-  version = "9.0.0";
+  version = "9.0.0-unstable-2026-12-03";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "calculator";
-    rev = version;
-    hash = "sha256-d2bNxNYFTlflrMNHW4JwyArWLTfZcGuU4NWwZ2KpNto=";
+    rev = "cd0afc6ec23d35aecd853ff980a0a2439c5b7bde";
+    hash = "sha256-rOJNUeDRwFIC1U0W4z6NcOu+w9gEKWhwfTfXKGfJRg8=";
   };
 
   nativeBuildInputs = [

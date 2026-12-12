@@ -17,15 +17,16 @@
   nix-update-script,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-camera";
-  version = "9.0.0";
+  version = "9.0.0-unstable-2026-12-03";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "camera";
-    rev = version;
-    hash = "sha256-0GwdCckL3+mxCScH5msxwXSbjPqKrn1i6RfP1R72muo=";
+    rev = "fa39b20972a12bd1731e14d4c8af9393d571884c";
+    hash = "sha256-U+IpQMTwP8rBK1s8jMMd834KAb6COaz2O969+JnyKL8=";
   };
 
   nativeBuildInputs = [
