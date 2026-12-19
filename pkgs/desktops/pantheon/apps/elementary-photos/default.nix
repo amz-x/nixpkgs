@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  fetchpatch,
   nix-update-script,
   meson,
   ninja,
@@ -24,15 +25,16 @@
   wrapGAppsHook3,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-photos";
-  version = "8.0.2";
+  version = "8.0.2-unstable-2026-12-13";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "photos";
-    rev = version;
-    hash = "sha256-weJ061ofCwOzq5gFRNxoW1GgSkEkr68cBNbyBfgCECc=";
+    rev = "3361854b254d365ed3f4ab826d4c1a61cbd574ee";
+    hash = "sha256-G60THniVx/jQDCSeRkkpV2a08WM+lzk2UGiVkQ/zb+U=";
   };
 
   nativeBuildInputs = [

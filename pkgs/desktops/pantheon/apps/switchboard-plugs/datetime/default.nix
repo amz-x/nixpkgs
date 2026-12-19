@@ -31,6 +31,8 @@ stdenv.mkDerivation rec {
   };
 
   patches = [
+    # Read the time zone list from tzdata in the store for the time zone
+    # picker, since NixOS has no /usr/share/zoneinfo.
     (replaceVars ./fix-paths.patch {
       tzdata = tzdata;
     })

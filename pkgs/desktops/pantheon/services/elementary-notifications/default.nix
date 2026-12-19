@@ -18,14 +18,20 @@
 
 stdenv.mkDerivation rec {
   pname = "elementary-notifications";
-  version = "8.1.2";
+  version = "9.0.0";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "notifications";
     tag = version;
-    hash = "sha256-qod76RSsCO9NvjnYTLRW6P1UyR1K6Uu9fEjU2WgHUWk=";
+    hash = "sha256-Suj8vSlVaXyEImv7JKfBwc7yrsmQ8Rlmidv4+HRKA4o=";
   };
+
+  patches = [
+    # Close button icon inherits the dark .osd fg in dark mode on a black background
+    ./fix-close-button-dark-icon.patch
+  ];
 
   strictDeps = true;
 

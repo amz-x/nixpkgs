@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  fetchpatch,
   nix-update-script,
   meson,
   ninja,
@@ -24,9 +25,25 @@ stdenv.mkDerivation rec {
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "music";
-    rev = version;
+    tag = version;
     hash = "sha256-q8FPylLh4B4k9Sr8CFaismJU9SfPZaS19ANLC3SBsE8=";
   };
+
+  patches = [
+    # Fix cover image size
+    # https://github.com/elementary/music/pull/856
+    (fetchpatch {
+      url = "https://github.com/elementary/music/commit/903b7336fb5be7ac2cf8e3021a0b215207765da2.patch";
+      hash = "sha256-QCzf8frT0T6570MyPU8fGkBJvby35poTmli3MDj1aV8=";
+    })
+
+    # Don't claim audio/3gpp
+    # https://github.com/elementary/music/pull/859
+    (fetchpatch {
+      url = "https://github.com/elementary/music/commit/3ac3237721272ee305ddd2d61b02684a9ea6127f.patch";
+      hash = "sha256-TIfCMH8FevBvVqppy3FvLFTtNI6MZIFVQapzEVkdNkc=";
+    })
+  ];
 
   nativeBuildInputs = [
     meson

@@ -1,0 +1,21 @@
+--- a/src/Misc/DesktopIntegration.vala
++++ b/src/Misc/DesktopIntegration.vala
+@@ -284,4 +284,18 @@ public class Gala.DesktopIntegration : GLib.Object {
+     public bool get_num_lock_state () throws DBusError, IOError {
+         return keymap.get_num_lock_state ();
+     }
++
++    public void close_window (uint64 uid) throws GLib.DBusError, GLib.IOError {
++        var apps = Gala.AppSystem.get_default ().get_running_apps ();
++        foreach (unowned var app in apps) {
++            foreach (weak Meta.Window window in app.get_windows ()) {
++                if (window.get_id () == uid) {
++                    window.delete (Meta.CURRENT_TIME);
++                    return;
++                }
++            }
++        }
++
++        throw new GLib.IOError.NOT_FOUND ("Window not found");
++    }
+ }

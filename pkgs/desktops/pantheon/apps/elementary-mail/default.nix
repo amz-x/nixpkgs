@@ -32,6 +32,26 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-aBkWfyTA/euI5Ywoj9AuBOH1LakU8gkHnh4tRiVQmkk=";
   };
 
+  patches = [
+    # Camel rejected untrusted certificates (self-signed, a local bridge's)
+    # with "Unacceptable TLS certificate" since the session never asked; show
+    # Evolution Data Server's trust prompt like Evolution does
+    ./feature-trust-prompt-for-mail-certificates.patch
+
+    # GTK 3 on Wayland keeps a plain pointer to the window a tooltip is
+    # attached to; when that window closes (a context menu the pointer passed
+    # over), the tooltip later dereferences it and Mail crashes. Detach
+    # transient windows in GDK before their parent goes away. Drop with the
+    # GTK 4 port.
+    ./fix-wayland-tooltip-crash-on-closed-window.patch
+
+    # GTK 3 reads the message web view back into a Cairo image the full height
+    # of the view without checking the allocation, which fails past 32767
+    # pixels, so a very long message crashed Mail; cap the view's height and
+    # let the rest scroll inside it
+    ./fix-crash-on-very-long-messages.patch
+  ];
+
   nativeBuildInputs = [
     meson
     ninja

@@ -2,6 +2,7 @@
   stdenv,
   lib,
   fetchFromGitHub,
+  fetchpatch,
   meson,
   ninja,
   pkg-config,
@@ -9,6 +10,7 @@
   wayland-scanner,
   wrapGAppsHook4,
   glib,
+  gnome-desktop,
   granite7,
   gtk4,
   libadwaita,
@@ -18,7 +20,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-dock";
-  version = "8.3.3";
+  version = "9.0.0";
 
   outputs = [
     "out"
@@ -28,9 +30,31 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "dock";
-    rev = finalAttrs.version;
-    hash = "sha256-13wXBqN4vovmiXXQyciy4yxIrByuLBvm+ypg2MLVMB4=";
+    tag = finalAttrs.version;
+    hash = "sha256-uO3hFFmc6Sbve5eN8Iwn1f8ZWbX1N30aYTZmBC3fZcw=";
   };
+
+  patches = [
+    # Follow gala's D-Bus rename (elementary/gala#3004); 9.0.0 predates it
+    # https://github.com/elementary/dock/pull/631
+    (fetchpatch {
+      url = "https://github.com/elementary/dock/commit/8ec68933021c114c141c3241d2eea7cf9e079e12.patch";
+      hash = "sha256-qrZKKgIGF6qetrfZGLWVqAwRx7LaAPG+V6NFrVrCfes=";
+    })
+
+    # Launcher: new context option to close all windows
+    # https://github.com/elementary/dock/pull/344 (needs gala#2202)
+    # Rebased: the PR targets files that have since moved and been reworked
+    # (menu built in Launcher, desktop integration owned by WindowSystem).
+    ./feature-close-all-windows.patch
+
+    # Upstream bug from 7db0fd51 ("Introduce AnimatableWidget and use
+    # Adw.PropertyAnimationTarget"): AnimatableWidget allocated itself from its
+    # property setters, outside the layout pass, so animations starting before
+    # the first layout allocated 0x0 and spammed allocation warnings; allocate
+    # the child with the transform in size_allocate () instead
+    ./fix-animatable-widget-allocation.patch
+  ];
 
   depsBuildBuild = [ pkg-config ];
 
@@ -45,6 +69,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildInputs = [
     glib
+    gnome-desktop
     granite7
     gtk4
     libadwaita

@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  fetchpatch,
   nix-update-script,
   replaceVars,
   meson,
@@ -39,9 +40,16 @@ stdenv.mkDerivation rec {
   };
 
   patches = [
+    # Follow gala's D-Bus rename (elementary/gala#3004); 9.0.0 predates it
+    # https://github.com/elementary/settings-keyboard/pull/583
+    (fetchpatch {
+      url = "https://github.com/elementary/settings-keyboard/commit/284178776b8c83fac2ef9606f78ef6242cb15f1e.patch";
+      hash = "sha256-H9q6BOzlqBwmI8Zd1EiHppbzhZaDN1DPhk8jP/KrUA4=";
+    })
+
     # This will try to install packages with apt.
     # https://github.com/elementary/settings-keyboard/issues/324
-    ./hide-install-unlisted-engines-button.patch
+    ./fix-hide-install-unlisted-engines-button.patch
 
     (replaceVars ./fix-paths.patch {
       inherit libgnomekbd;

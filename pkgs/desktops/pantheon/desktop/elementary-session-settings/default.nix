@@ -10,31 +10,26 @@
   gnome-session,
   wingpanel,
   orca,
-  onboard,
-  elementary-default-settings,
   gnome-settings-daemon,
-  runtimeShell,
   systemdLibs,
-  writeText,
   meson,
   ninja,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-session-settings";
-  version = "8.1.0";
+  version = "9.1.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "session-settings";
     tag = finalAttrs.version;
-    hash = "sha256-mdfmCzR9ikXDlDc7FeOITsdbPbz+G66jUrl1BobY+g8=";
+    hash = "sha256-DLdc5q7ActF2BY543tBPw45B7sd7ZrnGWisdE74f7DM=";
   };
 
   patches = [
     # See https://github.com/elementary/session-settings/issues/88 for gnome-keyring.
-    # See https://github.com/elementary/session-settings/issues/82 for onboard.
-    ./no-autostart.patch
+    ./fix-no-autostart.patch
   ];
 
   nativeBuildInputs = [
@@ -48,7 +43,6 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs = [
     gnome-keyring
     gnome-settings-daemon
-    onboard
     orca
     systemdLibs
   ];
@@ -56,8 +50,6 @@ stdenv.mkDerivation (finalAttrs: {
   mesonFlags = [
     "-Dmimeapps-list=false"
     "-Ddetect-program-prefixes=true"
-    # https://github.com/elementary/session-settings/issues/91
-    "-Dx11=false"
     "--sysconfdir=${placeholder "out"}/etc"
   ];
 

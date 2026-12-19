@@ -18,13 +18,13 @@
 
 stdenv.mkDerivation rec {
   pname = "switchboard";
-  version = "8.0.3";
+  version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "switchboard";
-    rev = version;
-    hash = "sha256-pVXcY/QSjgBcTr0sFQnPxICoQ0tpy2fEJ687zHEDXA0=";
+    tag = version;
+    hash = "sha256-YTvXVft/3W68rQL78jEXSpBtcTEDMP9M8wz7EA3ZGwo=";
   };
 
   nativeBuildInputs = [
@@ -46,7 +46,9 @@ stdenv.mkDerivation rec {
   ];
 
   patches = [
-    ./plugs-path-env.patch
+    # Find plugs through SWITCHBOARD_PLUGS_PATH, set by wrapper.nix, rather
+    # than /usr and /usr/local
+    ./fix-plugs-path-env.patch
   ];
 
   passthru = {
@@ -55,7 +57,7 @@ stdenv.mkDerivation rec {
 
   meta = {
     description = "Extensible System Settings app for Pantheon";
-    homepage = "https://github.com/elementary/switchboard";
+    homepage = "https://github.com/elementary/settings";
     license = lib.licenses.lgpl21Plus;
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];

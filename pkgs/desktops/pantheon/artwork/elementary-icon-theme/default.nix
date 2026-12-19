@@ -6,6 +6,7 @@
   meson,
   ninja,
   adwaita-icon-theme,
+  granite9,
   hicolor-icon-theme,
   gtk3,
   xcursorgen,
@@ -23,6 +24,22 @@ stdenvNoCC.mkDerivation rec {
     hash = "sha256-WrZxhr7ybIx9CK5zG5Fq6udPt+0HRQIPSwxkCF2tPps=";
   };
 
+  patches = [
+    # ElementTree writes unregistered namespaces as ns0, ns1, ..., but GTK 4.22's
+    # SVG parser only knows the literal xlink:href, so composited mimetype icons
+    # lost their gradients and rendered blank
+    ./fix-composite-svg-xlink-prefix.patch
+  ];
+
+  # 9.0.0 ships three dangling calendar symlinks (noBrokenSymlinks fails);
+  # patch can't delete symlinks, so apply upstream's removal here
+  # https://github.com/elementary/icons/pull/1442
+  postPatch = ''
+    rm apps/16/calendar.svg \
+      mimes/symbolic/text-calendar-symbolic.svg \
+      mimes/symbolic/vcalendar-symbolic.svg
+  '';
+
   nativeBuildInputs = [
     gtk3
     librsvg
@@ -33,6 +50,7 @@ stdenvNoCC.mkDerivation rec {
 
   propagatedBuildInputs = [
     adwaita-icon-theme
+    granite9
     hicolor-icon-theme
   ];
 
@@ -42,14 +60,6 @@ stdenvNoCC.mkDerivation rec {
     "-Dvolume_icons=false" # Tries to install some icons to /
     "-Dpalettes=false" # Don't install gimp and inkscape palette files
   ];
-
-  postPatch = ''
-    # Upstream removed the non-fd.o office-calendar icons but left these
-    # alias symlinks dangling (elementary/icons#1435).
-    rm -f apps/16/calendar.svg \
-      mimes/symbolic/text-calendar-symbolic.svg \
-      mimes/symbolic/vcalendar-symbolic.svg
-  '';
 
   postFixup = "gtk-update-icon-cache $out/share/icons/elementary";
 

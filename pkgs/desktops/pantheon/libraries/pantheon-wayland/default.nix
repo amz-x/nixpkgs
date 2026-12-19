@@ -15,13 +15,14 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pantheon-wayland";
-  version = "1.1.0";
+  version = "1.1.0-unstable-2026-12-18";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "pantheon-wayland";
-    rev = finalAttrs.version;
-    hash = "sha256-Wfulo/fXsb51ShT7E2wTg56TULAK1chB59L/ggGh2EY=";
+    rev = "a3b404a3cb836ab55a896d485c829d3dc7e63115";
+    hash = "sha256-6M6RGZdG1qKHzCAibq3Rh3bJIkkAQmPr+DwOJvacJcs=";
   };
 
   outputs = [
