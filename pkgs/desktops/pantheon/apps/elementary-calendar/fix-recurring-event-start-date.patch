@@ -1,0 +1,74 @@
+From 18779161ecb5bafb0a45d2b28fd31600bb08c7c8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Fri, 18 Dec 2026 07:16:55 +0100
+Subject: [PATCH] Fix recurring event start date when editing (#981)
+
+Load the master component when editing a recurring event instance.
+
+Previously, opening a later occurrence for editing loaded its
+generated component instead of the master event. Saving it could
+change the start date of the entire recurrence series.
+
+Retrieve the master component by UID before opening the event
+dialog to preserve the original start date and recurrence rule.
+
+Co-authored-by: Ryan Kornheisl <ryan@skarva.tech>
+---
+ core/Services/Calendar/EventStore.vala | 29 ++++++++++++++++++++++++++
+ src/MainWindow.vala                    |  3 ++-
+ 2 files changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/core/Services/Calendar/EventStore.vala b/core/Services/Calendar/EventStore.vala
+index 1bb942ae8..ac0a6dede 100644
+--- a/core/Services/Calendar/EventStore.vala
++++ b/core/Services/Calendar/EventStore.vala
+@@ -129,6 +129,35 @@ public class Calendar.EventStore : Object {
+         return true;
+     }
+ 
++    public ECal.Component get_master_component (E.Source source, ECal.Component event) {
++        if (event.get_icalcomponent ().get_recurrenceid ().is_null_time ()) {
++            return event;
++        }
++
++        ECal.Client? client;
++        lock (source_client) {
++            client = source_client.get (source.get_uid ());
++        }
++
++        if (client == null) {
++            warning ("No calendar client found for source '%s'", source.dup_display_name ());
++            return event;
++        }
++
++        try {
++            ICal.Component icalcomp;
++            client.get_object_sync (event.get_id ().get_uid (), null, out icalcomp);
++
++            var master = new ECal.Component.from_icalcomponent (icalcomp);
++            master.set_data<E.Source> ("source", source);
++
++            return master;
++        } catch (Error error) {
++            warning ("Could not retrieve master event: %s", error.message);
++            return event;
++        }
++    }
++
+     private async void add_event_async (E.Source source, ECal.Component event) {
+         unowned ICal.Component comp = event.get_icalcomponent ();
+         debug (@"Adding event '$(comp.get_uid())'");
+diff --git a/src/MainWindow.vala b/src/MainWindow.vala
+index fd2e33443..ee089af17 100644
+--- a/src/MainWindow.vala
++++ b/src/MainWindow.vala
+@@ -93,7 +93,8 @@ public class Maya.MainWindow : Gtk.ApplicationWindow {
+         E.Source src = comp.get_data ("source");
+ 
+         if (src.writable == true && Calendar.EventStore.get_default ().calclient_is_readonly (src) == false) {
+-            var dialog = new Maya.View.EventDialog (comp, null, this);
++            var event = Calendar.EventStore.get_default ().get_master_component (src, comp);
++            var dialog = new Maya.View.EventDialog (event, null, this);
+             dialog.present ();
+         } else {
+             Gdk.Display.get_default ().beep ();

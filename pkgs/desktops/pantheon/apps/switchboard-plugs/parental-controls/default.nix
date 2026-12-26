@@ -37,11 +37,11 @@ stdenv.mkDerivation (finalAttrs: {
 
   patches = [
     # See the nixos/lightdm module for corresponding PAM files.
-    # Since we override conffile path we need to create time.conf ourselves.
-    ./create-pam-time-conf.patch
+    # Since we override conf file path we need to create time.conf ourselves.
+    ./fix-create-pam-time-conf.patch
 
     # We cannot really setfacl on read-only desktop files.
-    ./disable-applications-tab.patch
+    ./fix-disable-applications-tab.patch
   ];
 
   nativeBuildInputs = [

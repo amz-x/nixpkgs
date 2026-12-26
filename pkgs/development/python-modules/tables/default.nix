@@ -51,6 +51,14 @@ buildPythonPackage (finalAttrs: {
       includes = [ "hdf5-blosc2/src/blosc2_filter.c" ];
       hash = "sha256-TgUWNuTHZucI2skqPZY/JMumT4m3fePWyGP7oLn2ukI=";
     })
+    # Blosc2 writes fail with HDF5 2.2+ ("buffer size is too small after
+    # filter callback"); included in next release
+    (fetchpatch {
+      name = "hdf5-2.2-blosc2-filter-buffer-size.patch";
+      url = "https://github.com/PyTables/PyTables/commit/ff91a0d31b.patch";
+      includes = [ "hdf5-blosc2/src/blosc2_filter.c" ];
+      hash = "sha256-Ks5lBVo3rKMiU5yAfVG2e4yXfH7XJpk1dKJ1zDXykdg=";
+    })
   ];
 
   build-system = [

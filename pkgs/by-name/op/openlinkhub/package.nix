@@ -11,13 +11,13 @@
 
 buildGoModule (finalAttrs: {
   pname = "openlinkhub";
-  version = "0.9.7";
+  version = "0.9.8";
 
   src = fetchFromGitHub {
     owner = "jurkovic-nikola";
     repo = "OpenLinkHub";
     tag = finalAttrs.version;
-    hash = "sha256-Zio60s+9QfhzvFiBYbzJk7nudnxrjaFVS53T12wgjy0=";
+    hash = "sha256-K7LZu5Ucka297M836I097mYhS29r0IStvbxEpguZDKA=";
   };
 
   proxyVendor = true;

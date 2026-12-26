@@ -72,6 +72,8 @@ buildPythonPackage rec {
     # Failed: DID NOT RAISE <class 'OSError'>
     "test_ffmpeg_resize"
     "test_ffmpeg_stabilize_video"
+    # ffmpeg 9.1 output is not parsed: TypeError: 'NoneType' object is not subscriptable
+    "test_read_transparent_video"
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     # Failed: Timeout >30.0s

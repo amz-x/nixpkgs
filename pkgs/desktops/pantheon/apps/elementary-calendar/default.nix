@@ -12,7 +12,6 @@
   folks,
   geoclue2,
   geocode-glib_2,
-  glib,
   granite7,
   gtk4,
   libadwaita,
@@ -22,16 +21,42 @@
   libshumate,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-calendar";
   version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "calendar";
-    tag = version;
+    tag = finalAttrs.version;
     hash = "sha256-oLyxHj8JakWb+D+6qZe/VJI+YQsU3qO2wGO87Oo2cuU=";
   };
+
+  patches = [
+    # Fix reminder duration parsing
+    # https://github.com/elementary/calendar/pull/974
+    ./fix-reminder-duration-parsing.patch
+
+    # Fix saving recurring events
+    # https://github.com/elementary/calendar/pull/976
+    ./fix-saving-recurring-events.patch
+
+    # Fix duplicate events in agenda view
+    # https://github.com/elementary/calendar/pull/979
+    ./fix-duplicate-events-agenda-view.patch
+
+    # Fix duplicate events in month view
+    # https://github.com/elementary/calendar/pull/980
+    ./fix-duplicate-events-month-view.patch
+
+    # Fix recurring event start date when editing
+    # https://github.com/elementary/calendar/pull/981
+    ./fix-recurring-event-start-date.patch
+
+    # CalendarView: handle all popover actions
+    # https://github.com/elementary/calendar/pull/990
+    ./fix-calendarview-popover-actions.patch
+  ];
 
   nativeBuildInputs = [
     meson
@@ -46,7 +71,6 @@ stdenv.mkDerivation rec {
     folks
     geoclue2
     geocode-glib_2
-    glib
     granite7
     gtk4
     libadwaita
@@ -68,4 +92,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "io.elementary.calendar";
   };
-}
+})

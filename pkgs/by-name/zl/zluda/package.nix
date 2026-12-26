@@ -65,6 +65,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # xtask doesn't support passing --target, but nix hooks expect the folder structure from when it's set
   env.CARGO_BUILD_TARGET = stdenv.hostPlatform.rust.cargoShortTarget;
 
+  # llvm_zluda's build script takes the profile from OUT_DIR's third parent,
+  # which Cargo's new build-dir layout (Rust 1.100) nests one level deeper.
+  postPatch = ''
+    substituteInPlace llvm_zluda/build.rs \
+      --replace-fail \
+        'let name = path.file_name().unwrap().to_str().unwrap();' \
+        'let name = path.ancestors().filter_map(|p| p.file_name()?.to_str()).find(|n| ["debug", "dev-llvm", "release", "release-lto"].contains(n)).unwrap_or("unknown");'
+  '';
+
   preConfigure = ''
     # disable test written for windows only: https://github.com/vosen/ZLUDA/blob/774f4bcb37c39f876caf80ae0d39420fa4bc1c8b/zluda_inject/tests/inject.rs#L55
     rm zluda_inject/tests/inject.rs

@@ -1,0 +1,116 @@
+From 903b7336fb5be7ac2cf8e3021a0b215207765da2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Mon, 9 Nov 2026 09:42:33 +0100
+Subject: [PATCH] Fix cover image size (#856)
+
+Use Gtk.Image in TrackRow to display album artwork at the
+requested size without affecting the row layout.
+
+Use Gtk.Picture in NowPlayingView to allow album artwork to
+fill the available space.
+
+Update AlbumImage to accept a Gtk.Widget as its child so both
+views can share the same styling.
+
+Co-authored-by: Ryan Kornheisl <ryan@skarva.tech>
+---
+ src/Views/NowPlayingView.vala | 16 +++++++++-------
+ src/Widgets/AlbumImage.vala   |  8 +++++---
+ src/Widgets/TrackRow.vala     | 11 ++++++-----
+ 3 files changed, 20 insertions(+), 15 deletions(-)
+
+diff --git a/src/Views/NowPlayingView.vala b/src/Views/NowPlayingView.vala
+index ed8e43b6d..9570d80dc 100644
+--- a/src/Views/NowPlayingView.vala
++++ b/src/Views/NowPlayingView.vala
+@@ -5,11 +5,13 @@
+ 
+ public class Music.NowPlayingView : Gtk.Box {
+     construct {
+-        var album_image = new Music.AlbumImage ();
+-        album_image.image.hexpand = true;
+-        album_image.image.vexpand = true;
+-        album_image.image.height_request = 128;
+-        album_image.image.width_request = 128;
++        var picture = new Gtk.Picture () {
++            hexpand = true,
++            vexpand = true,
++            height_request = 128,
++            width_request = 128
++        };
++        var album_image = new Music.AlbumImage (picture);
+ 
+         var aspect_frame = new Gtk.AspectFrame (0.5f, 1.0f, 1, false) {
+             child = album_image
+@@ -111,9 +113,9 @@ public class Music.NowPlayingView : Gtk.Box {
+                 playback_manager.current_audio.bind_property ("artist", artist_label, "label", BindingFlags.SYNC_CREATE);
+                 playback_manager.current_audio.bind_property ("title", title_label, "label", BindingFlags.SYNC_CREATE);
+                 playback_manager.current_audio.bind_property ("duration", seekbar, "playback-duration", BindingFlags.SYNC_CREATE);
+-                playback_manager.current_audio.bind_property ("texture", album_image.image, "paintable", BindingFlags.SYNC_CREATE);
++                playback_manager.current_audio.bind_property ("texture", picture, "paintable", BindingFlags.SYNC_CREATE);
+             } else {
+-                album_image.image.clear ();
++                picture.paintable = null;
+                 artist_label.label = _("Not playing");
+                 title_label.label = _("Music");
+                 seekbar.playback_duration = 0;
+diff --git a/src/Widgets/AlbumImage.vala b/src/Widgets/AlbumImage.vala
+index 0d7d45b81..d0b5ca372 100644
+--- a/src/Widgets/AlbumImage.vala
++++ b/src/Widgets/AlbumImage.vala
+@@ -4,15 +4,17 @@
+  */
+ 
+ public class Music.AlbumImage : Gtk.Grid {
+-    public Gtk.Image image;
++    public Gtk.Widget image { get; construct; }
+ 
+     class construct {
+         set_css_name ("album");
+     }
+ 
+-    construct {
+-        image = new Gtk.Image ();
++    public AlbumImage (Gtk.Widget image) {
++        Object (image: image);
++    }
+ 
++    construct {
+         add_css_class (Granite.STYLE_CLASS_CARD);
+         add_css_class (Granite.STYLE_CLASS_ROUNDED);
+         overflow = Gtk.Overflow.HIDDEN;
+diff --git a/src/Widgets/TrackRow.vala b/src/Widgets/TrackRow.vala
+index 41b4dd465..81fb143ce 100644
+--- a/src/Widgets/TrackRow.vala
++++ b/src/Widgets/TrackRow.vala
+@@ -38,7 +38,7 @@ public class Music.TrackRow : Granite.Bin {
+     private Gtk.Label artist_label;
+     private Gtk.Label title_label;
+     private Gtk.Spinner play_icon;
+-    private Music.AlbumImage album_image;
++    private Gtk.Image image;
+ 
+     static construct {
+         playback_manager = PlaybackManager.get_default ();
+@@ -48,9 +48,10 @@ public class Music.TrackRow : Granite.Bin {
+         play_icon = new Gtk.Spinner ();
+         play_icon.add_css_class ("play-indicator");
+ 
+-        album_image = new Music.AlbumImage ();
+-        album_image.image.height_request = 32;
+-        album_image.image.width_request = 32;
++        image = new Gtk.Image () {
++            pixel_size = 32
++        };
++        var album_image = new Music.AlbumImage (image);
+ 
+         var aspect_frame = new Gtk.AspectFrame (0.5f, 0.5f, 1, false) {
+             child = album_image
+@@ -164,6 +165,6 @@ public class Music.TrackRow : Granite.Bin {
+     }
+ 
+     private void update_cover_art () {
+-        album_image.image.paintable = _audio_object.texture;
++        image.paintable = _audio_object.texture;
+     }
+ }

@@ -829,8 +829,16 @@ stdenv.mkDerivation (finalAttrs: {
       dontConfigure = true;
 
       dontBuild = true;
+      dontInstall = true;
 
-      sphinxRoot = "Doc";
+      # Run Sphinx from Doc/ like upstream's Makefile: conf.py has paths
+      # relative to it that Sphinx opens from the working directory
+      # (html_search_scorer since 3.14.11).
+      postUnpack = ''
+        sourceRoot=$sourceRoot/Doc
+      '';
+
+      sphinxRoot = ".";
 
       postInstallSphinx = ''
         mv $out/share/doc/* $out/share/doc/python${pythonVersion}-${version}

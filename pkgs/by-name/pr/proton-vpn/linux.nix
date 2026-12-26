@@ -11,6 +11,7 @@
   wrapGAppsHook4,
   writableTmpDirAsHomeHook,
   nix-update-script,
+  nixosTests,
   withIndicator ? true,
   withSplitTunneling ? false,
 }:
@@ -18,6 +19,9 @@ python3Packages.buildPythonApplication (finalAttrs: {
   pname = "proton-vpn";
   version = "4.22.0";
   pyproject = true;
+
+  # The project is proton-vpn-gtk-app; the attribute keeps the shorter name.
+  dontCheckPythonMetadata = true;
 
   src = fetchFromGitHub {
     owner = "ProtonVPN";
@@ -111,6 +115,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
   ];
 
   passthru.updateScript = nix-update-script { };
+  passthru.tests.proton-vpn = nixosTests.proton-vpn;
 
   meta = meta // {
     platforms = lib.platforms.linux;

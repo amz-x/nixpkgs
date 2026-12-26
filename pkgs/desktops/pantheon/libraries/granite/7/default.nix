@@ -18,9 +18,9 @@
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "granite";
-  version = "7.8.1";
+  version = "7.9.0";
 
   outputs = [
     "out"
@@ -30,8 +30,8 @@ stdenv.mkDerivation rec {
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "granite";
-    tag = version;
-    hash = "sha256-Hk5EiTMsSOg2eQQCbILDoibcmfS+4N//4go6rc06Qwc=";
+    tag = finalAttrs.version;
+    hash = "sha256-98sJwsi9yKqMSrwdwRV1WSDac+7acpc1W9dlM/jrC4Q=";
   };
 
   strictDeps = true;
@@ -75,4 +75,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "granite-7-demo";
   };
-}
+})

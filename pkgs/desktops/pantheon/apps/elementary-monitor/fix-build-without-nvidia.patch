@@ -1,0 +1,75 @@
+--- a/src/Resources/GPU/GPUNvidia.vala
++++ b/src/Resources/GPU/GPUNvidia.vala
+@@ -31,7 +31,11 @@ public class Monitor.GPUNvidia : IGPU, Object {
+     public int nvidia_fb_percentage = 0;
+     private string bus_id;
+     private bool initialized = false;
++#if NVIDIA_SUPPORT
+     private Nvml.Device *device = null;
++#else
++    private void *device = null;
++#endif
+ 
+     public GPUNvidia (Pci.Access pci_access, Pci.Dev pci_device) {
+         bus_id = "%08x:%02x:%02x.%x".printf (
+@@ -53,6 +57,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
+ #endif
+     }
+ 
++#if NVIDIA_SUPPORT
+     private static bool check_nvml_success (Nvml.Return return_code, string warning_msg) {
+         if (Nvml.Return.SUCCESS != return_code) {
+             warning (warning_msg + ": %s", Nvml.error_string (return_code));
+@@ -98,10 +103,12 @@ public class Monitor.GPUNvidia : IGPU, Object {
+                 "Failed to get NVIDIA GPU #0 handle");
+         }
+     }
++#endif
+ 
+     private void update_temperature () {
+         if (device == null) { return; }
+ 
++#if NVIDIA_SUPPORT
+ #if NVML_API_V13_OR_LATER
+         var gpu_temperature = Nvml.Temperature () {
+              version = Nvml.TEMPERATURE_V1,
+@@ -121,6 +128,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
+         ) {
+             temperature = (int) gpu_temperature;
+         }
++#endif
+ #endif
+ 
+         debug ("NVIDIA GPU %s temp is: %f", name, temperature);
+@@ -130,6 +138,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
+         if (device == null) { return; }
+ 
+         uint64 nvidia_memory_vram_used = 0;
++#if NVIDIA_SUPPORT
+         var memory = Nvml.MemoryV2 () { version = Nvml.MEMORY_V2 };
+ 
+         if (check_nvml_success (Nvml.device_get_memory_info_v2 (device, &memory),
+@@ -141,6 +150,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
+             debug ("NVIDIA GPU %s VRAM %" + uint64.FORMAT + " used on %" + uint64.FORMAT + " available", name,
+                 nvidia_memory_vram_used, nvidia_memory_vram_total);
+         }
++#endif
+ 
+         memory_vram_used = (double) nvidia_memory_vram_used * 1000.0;
+     }
+@@ -158,6 +168,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
+     private void update_percentage () {
+         if (device == null) { return; }
+ 
++#if NVIDIA_SUPPORT
+         var utilization = Nvml.Utilization ();
+ 
+         if (check_nvml_success (Nvml.device_get_utilization_rates (device, &utilization),
+@@ -169,6 +180,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
+             debug ("NVIDIA GPU %s %d%% resources usage", name, percentage);
+             debug ("NVIDIA GPU %s %d%% memory bandwidth usage", name, nvidia_fb_percentage);
+         }
++#endif
+     }
+ 
+     private void update_fb_percentage () {

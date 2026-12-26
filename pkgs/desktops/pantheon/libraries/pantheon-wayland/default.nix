@@ -20,7 +20,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "pantheon-wayland";
-    rev = finalAttrs.version;
+    tag = finalAttrs.version;
     hash = "sha256-Cu88vfFHigV/FjvSxbyk1YNa+qQYwWbIJ+JQ7Hq+wbg=";
   };
 

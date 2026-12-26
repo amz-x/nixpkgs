@@ -7,13 +7,14 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "xone";
-  version = "0.5.8";
+  version = "0.5.8-unstable-2026-12-22";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "dlundqvist";
     repo = "xone";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-ENk/SOUzXbzXYhwN3AdbO2u/tWjf/Mn+V22A2ce21XU=";
+    rev = "e3785d761005f8287d560bc6725234c12825022f";
+    hash = "sha256-t/w/GvCwThUqGGUEYa9iKvbLb/Cf2oXsV0TUFRd75lU=";
   };
 
   setSourceRoot = ''

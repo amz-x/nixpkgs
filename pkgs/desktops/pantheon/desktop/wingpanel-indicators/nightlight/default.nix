@@ -7,22 +7,23 @@
   meson,
   ninja,
   vala,
-  gtk3,
-  granite,
+  gtk4,
+  granite7,
   wingpanel,
   libgee,
   libxml2,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "wingpanel-indicator-nightlight";
-  version = "2.1.3";
+  version = "2.1.3-unstable-2026-12-11";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
-    repo = "wingpanel-indicator-nightlight";
-    rev = version;
-    hash = "sha256-77+JGJ0/Y9UJwOuKfJAqjNnmZfBy/YiEwCybx6yoVwM=";
+    repo = "panel-nightlight";
+    rev = "13c1e311fe0d9b3aa47a68ff3d282c914201f004";
+    hash = "sha256-7qTMScq/iWCkDLlW8jj+PdTkyu9BCFgtsV/1gIvtdJQ=";
   };
 
   nativeBuildInputs = [
@@ -34,8 +35,8 @@ stdenv.mkDerivation rec {
   ];
 
   buildInputs = [
-    granite
-    gtk3
+    granite7
+    gtk4
     libgee
     wingpanel
   ];
@@ -46,7 +47,7 @@ stdenv.mkDerivation rec {
 
   meta = {
     description = "Night Light Indicator for Wingpanel";
-    homepage = "https://github.com/elementary/wingpanel-indicator-nightlight";
+    homepage = "https://github.com/elementary/panel-nightlight";
     license = lib.licenses.gpl2Plus;
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];

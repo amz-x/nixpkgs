@@ -21,6 +21,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-xotbDCuWUeahVsRoOiBdZDC3JpK2a9osbSyVtUyaBrg=";
 
+  # cli_test_dir looks for the binary next to the test executable, which
+  # Cargo's new build-dir layout (Rust 1.100) moved away from it.
+  postPatch = ''
+    substituteInPlace tests/common.rs \
+      --replace-fail 'setup_nix_env(t.cmd(), t)' \
+        'setup_nix_env(Command::new(env!("CARGO_BIN_EXE_nix-du")), t)'
+  '';
+
   doCheck = true;
   nativeCheckInputs = [
     nix

@@ -9,6 +9,7 @@
   wayland-scanner,
   wrapGAppsHook4,
   glib,
+  gnome-desktop,
   granite7,
   gtk4,
   libadwaita,
@@ -18,7 +19,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-dock";
-  version = "8.3.3";
+  version = "9.1.0";
 
   outputs = [
     "out"
@@ -28,9 +29,24 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "dock";
-    rev = finalAttrs.version;
-    hash = "sha256-13wXBqN4vovmiXXQyciy4yxIrByuLBvm+ypg2MLVMB4=";
+    tag = finalAttrs.version;
+    hash = "sha256-UTbs2WrM4M5U9VIsZ8BoZK8a3wmiFZPaggeh5FWdO3c=";
   };
+
+  patches = [
+    # Launcher: new context option to close all windows
+    # https://github.com/elementary/dock/pull/344 (needs gala#2202)
+    # Rebased: the PR targets files that have since moved and been reworked
+    # (menu built in Launcher, desktop integration owned by WindowSystem).
+    ./feature-close-all-windows.patch
+
+    # Upstream bug from 7db0fd51 ("Introduce AnimatableWidget and use
+    # Adw.PropertyAnimationTarget"): AnimatableWidget allocated itself from its
+    # property setters, outside the layout pass, so animations starting before
+    # the first layout allocated 0x0 and spammed allocation warnings; allocate
+    # the child with the transform in size_allocate () instead
+    ./fix-animatable-widget-allocation.patch
+  ];
 
   depsBuildBuild = [ pkg-config ];
 
@@ -45,6 +61,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildInputs = [
     glib
+    gnome-desktop
     granite7
     gtk4
     libadwaita

@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  fetchpatch,
   nix-update-script,
   meson,
   ninja,
@@ -15,16 +16,25 @@
   libgee,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-calculator";
   version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "calculator";
-    rev = version;
+    tag = finalAttrs.version;
     hash = "sha256-d2bNxNYFTlflrMNHW4JwyArWLTfZcGuU4NWwZ2KpNto=";
   };
+
+  patches = [
+    # Button: Remove image-button class to look better with text buttons
+    # https://github.com/elementary/calculator/pull/313
+    (fetchpatch {
+      url = "https://github.com/elementary/calculator/commit/db503aa54a1b2bb1bf2802a441f7e2c6bb81c8f4.patch";
+      hash = "sha256-fj2nQVJKjq3NhuPNOWv9hZ6S+PKuk7Hjae86gJClCn0=";
+    })
+  ];
 
   nativeBuildInputs = [
     meson
@@ -62,4 +72,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "io.elementary.calculator";
   };
-}
+})

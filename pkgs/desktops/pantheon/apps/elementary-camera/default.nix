@@ -17,14 +17,14 @@
   nix-update-script,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-camera";
   version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "camera";
-    rev = version;
+    tag = finalAttrs.version;
     hash = "sha256-0GwdCckL3+mxCScH5msxwXSbjPqKrn1i6RfP1R72muo=";
   };
 
@@ -63,4 +63,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "io.elementary.camera";
   };
-}
+})
