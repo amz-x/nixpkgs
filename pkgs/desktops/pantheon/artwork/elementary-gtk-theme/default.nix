@@ -10,16 +10,20 @@
   sassc,
 }:
 
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "elementary-gtk-theme";
-  version = "8.2.2";
+  version = "8.2.2-unstable-2027-01-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "stylesheet";
-    rev = version;
-    hash = "sha256-ZjeufUC3Eg1do3GKN1kW/EceuWfAsFnOkSCmscL+vxg=";
+    rev = "c77370990ffa85fc7fe3e37463c9533b1d9176bf";
+    hash = "sha256-78dAPZO7kcqY5NafC8k3/tExNpw+MLyQUwghO9IwJE8=";
   };
+
+  strictDeps = true;
+  __structuredAttrs = true;
 
   nativeBuildInputs = [
     gettext
@@ -45,4 +49,4 @@ stdenvNoCC.mkDerivation rec {
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];
   };
-}
+})

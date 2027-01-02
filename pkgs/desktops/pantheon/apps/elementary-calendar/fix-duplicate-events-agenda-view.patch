@@ -1,0 +1,66 @@
+From 9c9136ead315e61715fdbe44fd8de24ff538cda9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Fri, 18 Dec 2026 07:30:28 +0100
+Subject: [PATCH] Fix duplicate events in agenda view (#979)
+
+Remove all matching rows when an event is removed from the agenda.
+
+Previously, only the first matching row was removed from each
+list, leaving duplicate entries behind.
+
+Co-authored-by: Ryan Kornheisl <ryan@skarva.tech>
+---
+ src/AgendaView.vala | 33 +++++++++++++++------------------
+ 1 file changed, 15 insertions(+), 18 deletions(-)
+
+diff --git a/src/AgendaView.vala b/src/AgendaView.vala
+index 1e84fd07a..66e07ae49 100644
+--- a/src/AgendaView.vala
++++ b/src/AgendaView.vala
+@@ -311,6 +311,19 @@ public class Maya.View.AgendaView : Granite.Bin {
+         }
+     }
+ 
++    private void remove_rows_for_component (Gtk.ListBox listbox, ECal.Component component) {
++        for (int i = 0; listbox.get_row_at_index (i) != null; i++) {
++            var row = (AgendaEventRow) listbox.get_row_at_index (i);
++            if (Calendar.Util.ecalcomponent_compare_func (row.calevent, component) == 0) {
++                row.revealer.reveal_child = false;
++                GLib.Timeout.add (row.revealer.transition_duration, () => {
++                    listbox.remove (row);
++                    return GLib.Source.REMOVE;
++                });
++            }
++        }
++    }
++
+     private bool find_row_for_component (Gtk.ListBox listbox, ECal.Component component, out AgendaEventRow? row) {
+         for (int i = 0; listbox.get_row_at_index (i) != null; i++) {
+             var current_row = (AgendaEventRow) listbox.get_row_at_index (i);
+@@ -345,24 +358,8 @@ public class Maya.View.AgendaView : Granite.Bin {
+      */
+     private void on_events_removed (E.Source source, Gee.Collection<ECal.Component> events) {
+         foreach (var event in events) {
+-            AgendaEventRow row = null;
+-            if (find_row_for_component (selected_date_events_list, event, out row)) {
+-                row.revealer.reveal_child = false;
+-                GLib.Timeout.add (row.revealer.transition_duration, () => {
+-                    row.unparent ();
+-                    row.destroy ();
+-                    return GLib.Source.REMOVE;
+-                });
+-            }
+-
+-            if (find_row_for_component (upcoming_events_list, event, out row)) {
+-                row.revealer.reveal_child = false;
+-                GLib.Timeout.add (row.revealer.transition_duration, () => {
+-                    row.unparent ();
+-                    row.destroy ();
+-                    return GLib.Source.REMOVE;
+-                });
+-            }
++            remove_rows_for_component (selected_date_events_list, event);
++            remove_rows_for_component (upcoming_events_list, event);
+         }
+     }
+ 

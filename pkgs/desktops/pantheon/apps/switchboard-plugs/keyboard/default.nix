@@ -27,21 +27,21 @@
   xkeyboard-config,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "switchboard-plug-keyboard";
-  version = "9.0.0";
+  version = "9.1.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-keyboard";
-    rev = version;
-    hash = "sha256-IzMbEXaoQAKybvDUniPOh/Dk3gkT/0UFVYdoUbdRSvs=";
+    rev = finalAttrs.version;
+    hash = "sha256-iE2bAGJX+TrYmxecZvn4R+kCwDMLFbBwESVs0cevcro=";
   };
 
   patches = [
     # This will try to install packages with apt.
     # https://github.com/elementary/settings-keyboard/issues/324
-    ./hide-install-unlisted-engines-button.patch
+    ./fix-hide-install-unlisted-engines-button.patch
 
     (replaceVars ./fix-paths.patch {
       inherit libgnomekbd;
@@ -85,4 +85,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];
   };
-}
+})

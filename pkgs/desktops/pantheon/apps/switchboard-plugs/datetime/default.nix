@@ -19,18 +19,20 @@
   tzdata,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "switchboard-plug-datetime";
   version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "switchboard-plug-datetime";
-    rev = version;
+    rev = finalAttrs.version;
     hash = "sha256-QPt6ugcVvlTQwcnsgfjr7nXCRj0GE8PEKxPMzDfaUa4=";
   };
 
   patches = [
+    # Read the time zone list from tzdata in the store for the time zone
+    # picker, since NixOS has no /usr/share/zoneinfo.
     (replaceVars ./fix-paths.patch {
       tzdata = tzdata;
     })
@@ -65,4 +67,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];
   };
-}
+})

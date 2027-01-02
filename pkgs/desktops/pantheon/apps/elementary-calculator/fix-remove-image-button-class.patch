@@ -1,0 +1,28 @@
+From 3ba911d7313afc5198a1a7feb83ca184d1a7332e Mon Sep 17 00:00:00 2001
+From: Ryo Nakano <ryonakaknock3@gmail.com>
+Date: Mon, 12 Oct 2026 18:34:44 +0900
+Subject: [PATCH] Button: Remove image-button class to look better with text
+ buttons
+
+---
+ src/Button.vala | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/Button.vala b/src/Button.vala
+index fa3509ae..6c85e97e 100644
+--- a/src/Button.vala
++++ b/src/Button.vala
+@@ -35,6 +35,13 @@ public class PantheonCalculator.Button : Gtk.Button {
+             halign = CENTER
+         };
+         child = image;
++
++        /*
++         * Our stylesheet removes background, border, box-shadow properties from image buttons.
++         * That looks rather out of place in Calculator because surrounding text buttons have
++         * these properties. So remove the image-button class.
++         */
++        remove_css_class ("image-button");
+     }
+ 
+     construct {

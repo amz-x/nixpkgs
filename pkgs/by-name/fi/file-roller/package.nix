@@ -24,11 +24,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "file-roller";
-  version = "44.7";
+  version = "44.8";
 
   src = fetchurl {
     url = "mirror://gnome/sources/file-roller/${lib.versions.major finalAttrs.version}/file-roller-${finalAttrs.version}.tar.xz";
-    hash = "sha256-Z8ralqJAnIWfN46C++hosOnACmnmt7iF1ULGTqKhKX0=";
+    hash = "sha256-QKVg7+n/+Vc3b9kjWFgIOazHniBlrdv4SR96FEOMV1U=";
   };
 
   nativeBuildInputs = [

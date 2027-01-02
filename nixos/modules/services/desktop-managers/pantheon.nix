@@ -107,9 +107,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      services.desktopManager.pantheon.sessionPath = utils.removePackagesByName [
-        pkgs.pantheon.pantheon-agent-geoclue2
-      ] config.environment.pantheon.excludePackages;
+      services.desktopManager.pantheon.sessionPath =
+        utils.removePackagesByName [
+          pkgs.pantheon.pantheon-agent-geoclue2
+        ] config.environment.pantheon.excludePackages
+        # The Sharing settings only offer Remote Desktop when its GSettings schema is found.
+        ++ optional config.services.gnome.gnome-remote-desktop.enable pkgs.gnome-remote-desktop;
 
       services.displayManager.sessionPackages = [ pkgs.pantheon.elementary-session-settings ];
 
@@ -147,6 +150,9 @@ in
 
       # Default services
       hardware.bluetooth.enable = mkDefault true;
+      # Used by gala, the keyboard indicator and the keyboard plug
+      i18n.inputMethod.enable = mkDefault true;
+      i18n.inputMethod.type = mkDefault "ibus";
       security.polkit.enable = true;
       services.accounts-daemon.enable = true;
       services.colord.enable = mkDefault true;
@@ -326,6 +332,7 @@ in
     })
 
     (mkIf serviceCfg.apps.enable {
+
       environment.systemPackages = utils.removePackagesByName (
         [
           pkgs.epiphany

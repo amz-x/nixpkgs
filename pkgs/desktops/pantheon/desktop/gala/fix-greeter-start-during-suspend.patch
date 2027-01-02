@@ -1,0 +1,34 @@
+diff --git a/src/Widgets/SessionLocker.vala b/src/Widgets/SessionLocker.vala
+index 04d5d00..e1816ad 100644
+--- a/src/Widgets/SessionLocker.vala
++++ b/src/Widgets/SessionLocker.vala
+@@ -92,6 +92,7 @@ public class Gala.SessionLocker : Clutter.Actor {
+     private GLib.Settings gala_settings;
+ 
+     private bool connected_to_buses = false;
++    private bool preparing_for_sleep = false;
+ 
+     public SessionLocker (WindowManager wm) {
+         Object (wm: wm);
+@@ -191,6 +192,8 @@ public class Gala.SessionLocker : Clutter.Actor {
+     }
+ 
+     private void prepare_for_sleep (bool about_to_suspend) {
++        preparing_for_sleep = about_to_suspend;
++
+         if (!connected_to_buses) {
+             return;
+         }
+@@ -258,6 +261,12 @@ public class Gala.SessionLocker : Clutter.Actor {
+             return;
+         }
+ 
++        // While suspending systemd freezes user.slice, and a greeter started then gets
++        // no session and aborts. We are called again once logind finished resuming.
++        if (preparing_for_sleep) {
++            return;
++        }
++
+         // User became active in some way, switch to the greeter if we're not there already
+         if (is_locked && !in_greeter) {
+             debug ("user became active, switching to greeter");

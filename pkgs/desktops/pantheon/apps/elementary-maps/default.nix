@@ -2,6 +2,7 @@
   stdenv,
   lib,
   fetchFromGitHub,
+  fetchpatch,
   glib,
   meson,
   ninja,
@@ -24,9 +25,18 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "maps";
-    rev = finalAttrs.version;
+    tag = finalAttrs.version;
     hash = "sha256-ZXJp6LoR7+3v6Gqs2y04M/+UJN2CTpijHnJozd4fAls=";
   };
+
+  patches = [
+    # Fix Backspace and Delete handling in the search results popover
+    # https://github.com/elementary/maps/pull/196
+    (fetchpatch {
+      url = "https://github.com/elementary/maps/commit/d8252ce72e1320dffdc1addf0763d6bb7fcd2ef1.patch";
+      hash = "sha256-ZZTisflW7AB1cHI+8ZxYKCX/E6afhVSy2uC48SbfDd4=";
+    })
+  ];
 
   strictDeps = true;
 

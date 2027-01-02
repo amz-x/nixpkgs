@@ -1,0 +1,237 @@
+--- a/.github/workflows/githubci.yml
++++ b/.github/workflows/githubci.yml
+@@ -24,7 +24,7 @@
+     - name: Install Dependencies
+       run: |
+         apt update
+-        apt install -y libadwaita-1-dev libgee-0.8-dev libgranite-7-dev libgtk-4-dev libjson-glib-dev libswitchboard-3-dev libwingpanel-9-dev libzeitgeist-2.0-dev meson valac bc
++        apt install -y libadwaita-1-dev libgee-0.8-dev libgnome-desktop-4-dev libgranite-7-dev libgtk-4-dev libjson-glib-dev libswitchboard-3-dev libwingpanel-9-dev libzeitgeist-2.0-dev meson valac bc
+     - name: Build
+       env:
+         DESTDIR: out
+--- a/meson.build
++++ b/meson.build
+@@ -10,6 +10,7 @@
+ 
+ add_project_arguments(
+     '-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()),
++    '-DGNOME_DESKTOP_USE_UNSTABLE_API',
+     language: 'c'
+ )
+ 
+@@ -40,6 +41,7 @@
+ gtk_dep = dependency('gtk4')
+ granite_dep = dependency('granite-7', version: '>=6.1.0')
+ gobject_dep = dependency('gobject-2.0')
++gnome_desktop_dep = dependency('gnome-desktop-4')
+ gio_unix_dep = dependency('gio-unix-2.0')
+ json_glib_dep = dependency('json-glib-1.0')
+ switchboard_dep = dependency('switchboard-3')
+--- a/src/Backend/App.vala
++++ b/src/Backend/App.vala
+@@ -68,6 +68,18 @@
+         switcheroo_control = new Slingshot.Backend.SwitcherooControl ();
+     }
+ 
++    public static void watch_launch_context (AppLaunchContext context) {
++        context.launched.connect ((info, platform_data) => {
++            int32 pid;
++            if (!platform_data.lookup ("pid", "i", out pid) || pid == 0) {
++                return;
++            }
++
++            var name = info.get_id () ?? info.get_executable ();
++            Gnome.start_systemd_scope.begin (name, pid, null, null, null);
++        });
++    }
++
+     public App (GLib.DesktopAppInfo info) {
+ 
+         app_type = AppType.APP;
+@@ -135,13 +147,22 @@
+             switch (app_type) {
+                 case AppType.COMMAND:
+                     debug (@"Launching command: $name");
+-                    Process.spawn_command_line_async (exec);
++
++                    string[] argv;
++                    Shell.parse_argv (exec, out argv);
++
++                    Pid pid;
++                    Process.spawn_async (null, argv, null, SpawnFlags.SEARCH_PATH, null, out pid);
++
++                    Gnome.start_systemd_scope.begin (name, (int32) pid, null, null, null);
++                    Process.close_pid (pid);
+                     break;
+                 case AppType.APP:
+                     launched (this); // Emit launched signal
+ 
+                     var context = Gdk.Display.get_default ().get_app_launch_context ();
+                     context.set_timestamp (Gdk.CURRENT_TIME);
++                    watch_launch_context (context);
+                     switcheroo_control.apply_gpu_environment (context, prefers_default_gpu);
+ 
+                     new DesktopAppInfo (desktop_id).launch (null, context);
+@@ -208,6 +229,7 @@
+             simple_action.activate.connect (() => {
+                 var context = Gdk.Display.get_default ().get_app_launch_context ();
+                 context.set_timestamp (Gdk.CURRENT_TIME);
++                watch_launch_context (context);
+ 
+                 app_info.launch_action (action, context);
+                 launched (this);
+@@ -229,6 +251,7 @@
+                     var context = Gdk.Display.get_default ().get_app_launch_context ();
+                     context.set_timestamp (Gdk.CURRENT_TIME);
+ 
++                    watch_launch_context (context);
+                     switcheroo_control.apply_gpu_environment (context, prefers_non_default_gpu);
+ 
+                     app_info.launch (null, context);
+--- a/src/Widgets/AppListRow.vala
++++ b/src/Widgets/AppListRow.vala
+@@ -51,7 +51,10 @@
+ 
+     public void launch () {
+         try {
+-            app_info.launch (null, null);
++            var context = Gdk.Display.get_default ().get_app_launch_context ();
++            Backend.App.watch_launch_context (context);
++
++            app_info.launch (null, context);
+         } catch (Error error) {
+             critical (error.message);
+         }
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -75,6 +75,7 @@
+     glib_dep,
+     gobject_dep,
+     gio_dep,
++    gnome_desktop_dep,
+     gio_unix_dep,
+     granite_dep,
+     gee_dep,
+@@ -98,6 +99,7 @@
+     sources,
+     config_file,
+     dependencies: dependencies,
++    vala_args: ['--pkg=gnome-desktop-4'],
+     c_args : c_args,
+     install: true,
+     install_dir: wingpanel_indicatorsdir
+--- a/src/synapse-core/Actions/CommonAction.vala
++++ b/src/synapse-core/Actions/CommonAction.vala
+@@ -77,8 +77,10 @@
+                 var app_info = f.query_default_handler (null);
+                 var files = new GLib.List<File> ();
+                 files.prepend (f);
+-                var display = Gdk.Display.get_default ();
+-                app_info.launch (files, display.get_app_launch_context ());
++                var context = Gdk.Display.get_default ().get_app_launch_context ();
++                Slingshot.Backend.App.watch_launch_context (context);
++
++                app_info.launch (files, context);
+             } catch (Error err) {
+                 critical (err.message);
+             }
+--- a/src/synapse-core/Actions/RunnerAction.vala
++++ b/src/synapse-core/Actions/RunnerAction.vala
+@@ -56,6 +56,7 @@
+                 weak Gdk.Display display = Gdk.Display.get_default ();
+                 var context = display.get_app_launch_context ();
+ 
++                Slingshot.Backend.App.watch_launch_context (context);
+                 if (app_info != null) {
+                     bool use_default_gpu = !app_info.get_boolean ("PrefersNonDefaultGPU");
+                     switcheroo_control.apply_gpu_environment (context, use_default_gpu);
+--- a/src/synapse-core/Actions/TerminalRunnerAction.vala
++++ b/src/synapse-core/Actions/TerminalRunnerAction.vala
+@@ -42,7 +42,10 @@
+                 original.get_commandline (), original.get_name (),
+                 AppInfoCreateFlags.NEEDS_TERMINAL);
+                 weak Gdk.Display display = Gdk.Display.get_default ();
+-                app.launch (null, display.get_app_launch_context ());
++                var context = display.get_app_launch_context ();
++                Slingshot.Backend.App.watch_launch_context (context);
++
++                app.launch (null, context);
+             } catch (Error err) {
+                 critical (err.message);
+             }
+--- a/src/synapse-plugins/appcenter-plugin.vala
++++ b/src/synapse-plugins/appcenter-plugin.vala
+@@ -65,7 +65,10 @@
+                 list.append ("appstream://" + Uri.escape_string (search_term));
+ 
+                 try {
+-                    appinfo.launch_uris (list, null);
++                    var context = Gdk.Display.get_default ().get_app_launch_context ();
++                    Slingshot.Backend.App.watch_launch_context (context);
++
++                    appinfo.launch_uris (list, context);
+                 } catch (Error e) {
+                     warning ("%s\n", e.message);
+                 }
+--- a/src/synapse-plugins/desktop-file-plugin.vala
++++ b/src/synapse-plugins/desktop-file-plugin.vala
+@@ -63,6 +63,7 @@
+             public override void execute (Match? match) {
+                 var context = Gdk.Display.get_default ().get_app_launch_context ();
+                 context.set_timestamp (Gdk.CURRENT_TIME);
++                Slingshot.Backend.App.watch_launch_context (context);
+                 ((DesktopAppInfo) app_info).launch_action (action_name, context);
+             }
+         }
+@@ -331,7 +332,10 @@
+                     var app_info = new DesktopAppInfo.from_filename (desktop_info.filename);
+                     List<File> files = new List<File> ();
+                     files.prepend (f);
+-                    app_info.launch (files, Gdk.Display.get_default ().get_app_launch_context ());
++                    var context = Gdk.Display.get_default ().get_app_launch_context ();
++                    Slingshot.Backend.App.watch_launch_context (context);
++
++                    app_info.launch (files, context);
+                 } catch (Error err) {
+                     warning ("%s", err.message);
+                 }
+--- a/src/synapse-plugins/file-bookmarks-plugin.vala
++++ b/src/synapse-plugins/file-bookmarks-plugin.vala
+@@ -95,7 +95,9 @@
+ 
+             public override void execute (Match? match) {
+                 try {
+-                    GLib.AppInfo.launch_default_for_uri (location.get_uri (), null);
++                    var context = Gdk.Display.get_default ().get_app_launch_context ();
++                    Slingshot.Backend.App.watch_launch_context (context);
++                    GLib.AppInfo.launch_default_for_uri (location.get_uri (), context);
+                 } catch (GLib.Error err) {
+                     warning ("%s", err.message);
+                 }
+--- a/src/synapse-plugins/link-plugin.vala
++++ b/src/synapse-plugins/link-plugin.vala
+@@ -60,7 +60,10 @@
+                 var list = new List<string> ();
+                 list.append (uri);
+                 try {
+-                    appinfo.launch_uris (list, null);
++                    var context = Gdk.Display.get_default ().get_app_launch_context ();
++                    Slingshot.Backend.App.watch_launch_context (context);
++
++                    appinfo.launch_uris (list, context);
+                 } catch (Error e) {
+                     warning ("%s\n", e.message);
+                 }
+--- a/src/synapse-plugins/switchboard-plugin.vala
++++ b/src/synapse-plugins/switchboard-plugin.vala
+@@ -55,7 +55,9 @@
+ 
+     public override void execute (Match? match) {
+         try {
+-            AppInfo.launch_default_for_uri ("settings://%s".printf (uri), null);
++            var context = Gdk.Display.get_default ().get_app_launch_context ();
++            Slingshot.Backend.App.watch_launch_context (context);
++            AppInfo.launch_default_for_uri ("settings://%s".printf (uri), context);
+         } catch (Error e) {
+             warning ("Failed to show URI for %s: %s\n".printf (uri, e.message));
+         }

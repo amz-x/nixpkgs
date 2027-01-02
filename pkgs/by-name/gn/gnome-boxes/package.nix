@@ -50,11 +50,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "gnome-boxes";
-  version = "50.1";
+  version = "50.2";
 
   src = fetchurl {
     url = "mirror://gnome/sources/gnome-boxes/${lib.versions.major finalAttrs.version}/gnome-boxes-${finalAttrs.version}.tar.xz";
-    hash = "sha256-5JSf3LvVsAS7DupsNAtK70GHa2Dpi9hHeTZvOtOgZ3s=";
+    hash = "sha256-hAI9pdfxqenT/m1Fwj9yGJ61jo2Xis6FJ+V/S6NdF+g=";
   };
 
   patches = [

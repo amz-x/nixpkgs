@@ -1,0 +1,73 @@
+From 5b8eb3c40dbe1856b19c536c6e09886f618901cb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Fri, 18 Dec 2026 07:23:44 +0100
+Subject: [PATCH] Fix duplicate events in month view (#980)
+
+Remove existing event buttons before adding an event to a grid day.
+
+Previously, duplicate event buttons could remain in the VAutoHider
+children list and appear multiple times in the month view.
+
+Remove all buttons matching the event component from both the
+internal children list and the GTK container before adding it again.
+
+Co-authored-by: Ryan Kornheisl <ryan@skarva.tech>
+---
+ src/Grid/GridDay.vala    |  4 ++++
+ src/Grid/VAutoHider.vala | 21 +++++++++++++++++++++
+ 2 files changed, 25 insertions(+)
+
+diff --git a/src/Grid/GridDay.vala b/src/Grid/GridDay.vala
+index e3ecc5631..232f65422 100644
+--- a/src/Grid/GridDay.vala
++++ b/src/Grid/GridDay.vala
+@@ -111,6 +111,8 @@ public class Maya.View.GridDay : Granite.Bin {
+     }
+ 
+     public void add_event (ECal.Component component) {
++        remove_event (component);
++
+         var button = new EventButton (component);
+ 
+         string uid = button.get_uid ();
+@@ -144,6 +146,8 @@ public class Maya.View.GridDay : Granite.Bin {
+     public void remove_event (ECal.Component comp) {
+         string uid = comp.get_id ().get_uid ();
+ 
++        event_box.remove_events_for_component (comp);
++
+         lock (event_buttons) {
+             event_buttons.remove (uid);
+         }
+diff --git a/src/Grid/VAutoHider.vala b/src/Grid/VAutoHider.vala
+index 787a7100a..c895a85ff 100644
+--- a/src/Grid/VAutoHider.vala
++++ b/src/Grid/VAutoHider.vala
+@@ -38,6 +38,27 @@ public class Maya.View.VAutoHider : Granite.Bin {
+         queue_resize ();
+     }
+ 
++    public void remove_events_for_component (ECal.Component component) {
++        var buttons = new Gee.ArrayList<EventButton> ();
++
++        foreach (var child in children) {
++            var button = child as EventButton;
++            if (button != null &&
++                Calendar.Util.ecalcomponent_compare_func (button.comp, component) == 0) {
++                buttons.add (button);
++            }
++        }
++
++        foreach (var button in buttons) {
++            children.remove (button);
++            if (button.get_parent () == main_box) {
++                main_box.remove (button);
++            }
++        }
++
++        queue_resize ();
++    }
++
+     public void update (Gtk.Widget widget) {
+         children.sort (compare_children);
+ 

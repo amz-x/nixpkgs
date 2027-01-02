@@ -1,41 +1,81 @@
 {
-  lib,
-  stdenv,
-  fetchFromGitHub,
-  nix-update-script,
-  wayland-scanner,
-  wrapGAppsHook3,
-  pkg-config,
-  meson,
-  ninja,
-  vala,
-  gala,
-  glib,
-  gtk3,
-  libgee,
-  granite,
-  gettext,
-  hicolor-icon-theme,
-  mutter,
-  wayland,
-  json-glib,
+  atk,
+  colord,
+  egl-wayland,
   elementary-gtk-theme,
   elementary-icon-theme,
+  fetchFromGitHub,
+  fribidi,
+  gala,
+  gettext,
+  glib,
+  gnome-desktop,
+  gnome-settings-daemon,
+  gobject-introspection,
+  granite7,
+  gtk4,
+  harfbuzz,
+  hicolor-icon-theme,
+  json-glib,
+  lcms2,
+  lib,
+  libcanberra,
+  libdisplay-info,
+  libdrm,
+  libei,
+  libgbm,
+  libgee,
+  libGL,
+  libgudev,
+  libinput,
+  libstartup_notification,
+  libsysprof-capture,
+  libwacom,
+  libx11,
+  libxau,
+  libxcb,
+  libxcomposite,
+  libxcursor,
+  libxdamage,
+  libxext,
+  libxfixes,
+  libxi,
+  libxinerama,
+  libxkbcommon,
+  libxrandr,
+  meson,
+  mutter,
+  ninja,
+  nix-update-script,
+  pipewire,
+  pixman,
+  pkg-config,
+  stdenv,
+  systemd,
+  vala,
+  wayland-scanner,
+  wayland,
+  wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "wingpanel";
-  version = "8.0.4";
+  version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "wingpanel";
-    tag = version;
-    hash = "sha256-+m1TydQtbXuA7uS6hZVC8z6JgOUxDh/QXL/4tROHhwk=";
+    tag = finalAttrs.version;
+    hash = "sha256-oBHdYd0aCzUwtKm6P1oLS2BFsWrMImUOHWsBICmkLEE=";
   };
 
   patches = [
-    ./indicators.patch
+    # Indicator popovers don't autohide since #740, so Escape never reaches
+    # them; close the open indicator from the panel window instead
+    ./fix-close-indicator-on-escape.patch
+
+    # Wingpanel indicators patch for NixOS
+    ./fix-indicators.patch
   ];
 
   depsBuildBuild = [
@@ -47,28 +87,63 @@ stdenv.mkDerivation rec {
 
   nativeBuildInputs = [
     gettext
-    hicolor-icon-theme # Populates XDG_ICON_DIRS from buildInputs
+    hicolor-icon-theme
     meson
     ninja
     pkg-config
     vala
     wayland-scanner
-    wrapGAppsHook3
+    wrapGAppsHook4
   ];
 
   buildInputs = [
+    atk
+    colord
+    egl-wayland
     elementary-icon-theme
+    fribidi
     gala
-    granite
+    gnome-desktop
+    gnome-settings-daemon
+    gobject-introspection
+    granite7
+    harfbuzz
     json-glib
+    lcms2
+    libcanberra
+    libdisplay-info
+    libdrm
+    libei
+    libgbm
     libgee
+    libGL
+    libgudev
+    libinput
+    libstartup_notification
+    libsysprof-capture
+    libwacom
+    libx11
+    libxau
+    libxcb
+    libxcomposite
+    libxcursor
+    libxdamage
+    libxext
+    libxfixes
+    libxi
+    libxinerama
+    libxkbcommon
+    libxrandr
     mutter
+    pipewire
+    pixman
+    systemd
     wayland
   ];
 
   propagatedBuildInputs = [
     glib
-    gtk3
+    gtk4
   ];
 
   preFixup = ''
@@ -97,4 +172,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "io.elementary.wingpanel";
   };
-}
+})

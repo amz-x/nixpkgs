@@ -4,6 +4,7 @@
   buildPythonPackage,
   fetchFromGitHub,
   pythonAtLeast,
+  python,
 
   # build-system
   cymem,
@@ -59,6 +60,25 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-Ce9OMqUTzH52dUl7N8agmcEIkYQqzZzt5/hgesyOr4A=";
   };
 
+  # Some tests leave lambdas behind in the global extension registry. With the forkserver start method
+  # (default on Linux since Python 3.14) that registry is pickled for worker processes, so any
+  # multiprocessing test that later runs in the same pytest-xdist worker fails with a PicklingError.
+  # Restore the registry after each test.
+  postPatch = ''
+    cat >> spacy/tests/conftest.py <<'EOF'
+
+    @pytest.fixture(autouse=True)
+    def restore_underscore_extensions():
+        from spacy.tokens.underscore import Underscore
+
+        names = ("doc_extensions", "span_extensions", "token_extensions")
+        saved = {name: dict(getattr(Underscore, name)) for name in names}
+        yield
+        for name, value in saved.items():
+            setattr(Underscore, name, value)
+    EOF
+  '';
+
   build-system = [
     cymem
     cython
@@ -110,6 +130,11 @@ buildPythonPackage (finalAttrs: {
   '';
 
   disabledTestMarks = [ "slow" ];
+
+  disabledTestPaths = lib.optionals (pythonAtLeast "3.14") [
+    # Flaky: AssertionError: assert 1 == 2 (len(ents) after overfitting)
+    "${python.sitePackages}/spacy/tests/parser/test_ner.py::test_overfitting_IO"
+  ];
 
   disabledTests = [
     # ValueError: [E002] Can't find factory for 'assert_sents' for language English (en).

@@ -16,18 +16,24 @@
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-notifications";
   version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "notifications";
-    tag = version;
+    tag = finalAttrs.version;
     hash = "sha256-Suj8vSlVaXyEImv7JKfBwc7yrsmQ8Rlmidv4+HRKA4o=";
   };
 
+  patches = [
+    # Close button icon inherits the dark .osd fg in dark mode on a black background
+    ./fix-close-button-dark-icon.patch
+  ];
+
   strictDeps = true;
+  __structuredAttrs = true;
 
   depsBuildBuild = [
     pkg-config
@@ -63,4 +69,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     mainProgram = "io.elementary.notifications";
   };
-}
+})

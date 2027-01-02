@@ -18,14 +18,14 @@
   switchboard,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "switchboard-plug-wacom";
   version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-wacom";
-    tag = version;
+    tag = finalAttrs.version;
     hash = "sha256-6qax5TPXoC6SZBNw6Q3a1NjnnTpmJjDic/DzjtBQPz4=";
   };
 
@@ -59,4 +59,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];
   };
-}
+})

@@ -13,22 +13,23 @@
   gtk4,
   glib,
   gnome-settings-daemon,
-  granite7,
+  granite9,
   libgee,
   mutter,
   pantheon-wayland,
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "elementary-shortcut-overlay";
-  version = "8.1.0";
+  version = "8.1.0-unstable-2027-01-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "shortcut-overlay";
-    rev = version;
-    hash = "sha256-oGExG7eWiZqXEPBRuLRTnbgo3hRVKo8vO51vMBPoQb0=";
+    rev = "22a32694ea4be7a170f3842a3f3f0b2b2e73abc3";
+    hash = "sha256-dLs1g1U3/Tuv2vgf0RC/HNXuKhgKz8eo2Lfempx00w4=";
   };
 
   nativeBuildInputs = [
@@ -45,7 +46,7 @@ stdenv.mkDerivation rec {
     gsettings-desktop-schemas # org.gnome.desktop.wm.keybindings
     glib
     gnome-settings-daemon # org.gnome.settings-daemon.plugins.media-keys
-    granite7
+    granite9
     gtk4
     libgee
     mutter # org.gnome.mutter.keybindings

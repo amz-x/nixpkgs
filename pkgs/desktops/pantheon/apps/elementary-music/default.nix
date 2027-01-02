@@ -17,16 +17,26 @@
   libadwaita,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-music";
   version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "music";
-    rev = version;
+    tag = finalAttrs.version;
     hash = "sha256-q8FPylLh4B4k9Sr8CFaismJU9SfPZaS19ANLC3SBsE8=";
   };
+
+  patches = [
+    # Fix cover image size
+    # https://github.com/elementary/music/pull/856
+    ./fix-cover-image-size.patch
+
+    # Don't claim audio/3gpp
+    # https://github.com/elementary/music/pull/859
+    ./fix-dont-claim-audio-3gpp.patch
+  ];
 
   nativeBuildInputs = [
     meson
@@ -72,4 +82,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "io.elementary.music";
   };
-}
+})

@@ -8,10 +8,11 @@
   ninja,
   pkg-config,
   vala,
-  granite,
+  granite7,
   libgee,
   gettext,
-  gtk3,
+  gnome-desktop,
+  gtk4,
   json-glib,
   switchboard-with-plugs,
   wingpanel,
@@ -20,22 +21,36 @@
   libhandy,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "wingpanel-applications-menu";
-  version = "8.0.4";
+  version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "applications-menu";
-    tag = version;
-    hash = "sha256-wHPdZnHDa9DirjGEfKyAa1jKjYD6aj8QwMZ9KxqLPkM=";
+    tag = finalAttrs.version;
+    hash = "sha256-YcpdT/1oypx/3g8SRJ2PeuLknNuFTt6ZvuqfSQJd+/I=";
   };
 
   patches = [
+    # Launch applications in separate systemd scopes
+    # https://github.com/elementary/applications-menu/pull/726
+    ./feature-launch-apps-in-systemd-scopes.patch
+
+    # A 16 bit PNG icon in the grid makes GTK's GPU renderer use high depth
+    # intermediates, where SVG icons with feFlood + feBlend (e.g. Proton Mail
+    # Bridge) turn into black squares. Convert such icons to 8 bit.
+    ./fix-high-depth-icons.patch
+
+    # Run bc from the store for the search's calculator and unit converter,
+    # and always enable them, since bc isn't on PATH in the session.
     (replaceVars ./fix-paths.patch {
       bc = "${bc}/bin/bc";
     })
   ];
+
+  strictDeps = true;
+  __structuredAttrs = true;
 
   nativeBuildInputs = [
     gettext
@@ -46,8 +61,9 @@ stdenv.mkDerivation rec {
   ];
 
   buildInputs = [
-    granite
-    gtk3
+    gnome-desktop
+    granite7
+    gtk4
     json-glib
     libgee
     libhandy
@@ -80,4 +96,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];
   };
-}
+})

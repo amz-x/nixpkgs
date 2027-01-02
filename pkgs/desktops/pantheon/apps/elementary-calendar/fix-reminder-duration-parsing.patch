@@ -1,0 +1,86 @@
+From 05817d35da8afde371cca698aa3cee1540d03d6a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ball=C3=B3=20Gy=C3=B6rgy?= <ballogyor@gmail.com>
+Date: Tue, 22 Dec 2026 23:06:18 +0100
+Subject: [PATCH] Fix reminder duration parsing (#974)
+
+Convert ICal.Duration components to seconds when determining the
+selected reminder interval.
+
+This ensures durations represented entirely in seconds, such as
+-PT2700S, are correctly recognized when loading reminders.
+
+Co-authored-by: Ryan Kornheisl <ryan@skarva.tech>
+---
+ src/EventEdition/ReminderPanel.vala | 41 +++++++++++++++++------------
+ 1 file changed, 24 insertions(+), 17 deletions(-)
+
+diff --git a/src/EventEdition/ReminderPanel.vala b/src/EventEdition/ReminderPanel.vala
+index 9cf769971..3a85c69ba 100644
+--- a/src/EventEdition/ReminderPanel.vala
++++ b/src/EventEdition/ReminderPanel.vala
+@@ -209,41 +209,48 @@ public class Maya.View.EventEdition.ReminderGrid : Gtk.ListBoxRow {
+ 
+     public void set_duration (ICal.Duration duration) {
+         is_human_change = false;
+-        if (duration.get_weeks () > 0) {
++
++        uint total_seconds =
++            duration.get_weeks () * 604800 +
++            duration.get_days () * 86400 +
++            duration.get_hours () * 3600 +
++            duration.get_minutes () * 60 +
++            duration.get_seconds ();
++
++        if (total_seconds >= 604800) {
+             time.active = 15;
+-        } else if (duration.get_days () > 1) {
++        } else if (total_seconds >= 172800) {
+             time.active = 14;
+-        } else if (duration.get_days () > 0) {
++        } else if (total_seconds >= 86400) {
+             time.active = 13;
+-        } else if (duration.get_hours () > 15) {
+-            time.active = 13;
+-        } else if (duration.get_hours () > 5) {
++        } else if (total_seconds >= 43200) {
+             time.active = 12;
+-        } else if (duration.get_hours () > 2) {
++        } else if (total_seconds >= 10800) {
+             time.active = 11;
+-        } else if (duration.get_hours () > 1) {
++        } else if (total_seconds >= 7200) {
+             time.active = 10;
+-        } else if (duration.get_hours () > 0) {
++        } else if (total_seconds >= 3600) {
+             time.active = 9;
+-        } else if (duration.get_minutes () > 30) {
++        } else if (total_seconds >= 2700) {
+             time.active = 8;
+-        } else if (duration.get_minutes () > 25) {
++        } else if (total_seconds >= 1800) {
+             time.active = 7;
+-        } else if (duration.get_minutes () > 20) {
++        } else if (total_seconds >= 1500) {
+             time.active = 6;
+-        } else if (duration.get_minutes () > 15) {
++        } else if (total_seconds >= 1200) {
+             time.active = 5;
+-        } else if (duration.get_minutes () > 10) {
++        } else if (total_seconds >= 900) {
+             time.active = 4;
+-        } else if (duration.get_minutes () > 5) {
++        } else if (total_seconds >= 600) {
+             time.active = 3;
+-        } else if (duration.get_minutes () > 1) {
++        } else if (total_seconds >= 300) {
+             time.active = 2;
+-        } else if (duration.get_minutes () > 0) {
++        } else if (total_seconds >= 60) {
+             time.active = 1;
+         } else {
+             time.active = 0;
+         }
++
+         is_human_change = true;
+     }
+ 

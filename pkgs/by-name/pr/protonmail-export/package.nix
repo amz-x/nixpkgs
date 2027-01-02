@@ -18,20 +18,20 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "protonmail-export";
-  version = "1.0.6";
+  version = "1.0.7";
 
   src = fetchFromGitHub {
     owner = "ProtonMail";
     repo = "proton-mail-export";
     tag = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-ZYUqbxT9Aq3iaXdaCag4xstbrm9z9X435zm/Qz8OOyM=";
+    hash = "sha256-yeGuYAjTBKXrqYPJkopkJPp+hE+cy4+97oZHCuIDKwc=";
   };
 
   goModules = fetchGoModules {
     inherit (finalAttrs) pname src version;
     sourceRoot = "${finalAttrs.src.name}/go-lib";
-    hash = "sha256-jtrfxKPFTiowllHDR7fo8GaeyhcPxAAXehBTk4bXKn8=";
+    hash = "sha256-ZS6//R9QLgMdxHBywtYNPG2BEQW++qKC36WJE4AuZ9g=";
 
     nativeBuildInputs = [ unzip ];
 

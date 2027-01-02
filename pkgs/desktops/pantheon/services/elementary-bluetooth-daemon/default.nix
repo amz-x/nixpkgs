@@ -1,16 +1,16 @@
 {
-  stdenv,
-  lib,
   fetchFromGitHub,
-  meson,
-  ninja,
-  pkg-config,
-  vala,
-  wrapGAppsHook4,
   granite7,
   gtk4,
-  systemdLibs,
+  lib,
+  meson,
+  ninja,
   nix-update-script,
+  pkg-config,
+  stdenv,
+  systemdLibs,
+  vala,
+  wrapGAppsHook4,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -20,7 +20,7 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "bluetooth-daemon";
-    rev = finalAttrs.version;
+    tag = finalAttrs.version;
     hash = "sha256-pTUBn6rBn0wdvdPckGjCf5QtTWUNcr9qAGxf7ofgMa4=";
   };
 
@@ -36,6 +36,10 @@ stdenv.mkDerivation (finalAttrs: {
     granite7
     gtk4
     systemdLibs
+  ];
+
+  mesonFlags = [
+    "-Dsystemduserunitdir=${placeholder "out"}/lib/systemd/user"
   ];
 
   passthru = {

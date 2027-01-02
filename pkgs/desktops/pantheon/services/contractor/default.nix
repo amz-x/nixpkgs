@@ -15,15 +15,15 @@
   wrapGAppsHook3,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "contractor";
-  version = "0.3.5";
+  version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "contractor";
-    rev = version;
-    hash = "sha256-S6HFX4pyWasrxPkplVh2FJ0XoAqiDc7lNQjQT//hHOs=";
+    tag = finalAttrs.version;
+    hash = "sha256-/XXufVMVBeCX7ghoUpQeSFVBVKckMqFWwBnLd9CbAAE=";
   };
 
   nativeBuildInputs = [
@@ -56,4 +56,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "contractor";
   };
-}
+})

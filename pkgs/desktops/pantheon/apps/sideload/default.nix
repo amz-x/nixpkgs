@@ -17,15 +17,16 @@
   wrapGAppsHook4,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation {
   pname = "sideload";
-  version = "6.3.1";
+  version = "6.3.1-unstable-2027-01-01";
 
+  # nixpkgs-update: no auto update
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "sideload";
-    tag = version;
-    hash = "sha256-mFaMKY4SdnSdRsHy5vIbJFdMx2FGxYCWmSAWkb99yUI=";
+    rev = "bc2a84eda76da8287b1e8c709e3998b96e58e30e";
+    hash = "sha256-Wc8L7VO896cXUZ5AqGbQsiKJCxQKxsDfMIfnCdM93uE=";
   };
 
   nativeBuildInputs = [

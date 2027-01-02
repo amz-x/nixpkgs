@@ -11,8 +11,9 @@
   wayland-scanner,
   accountsservice,
   elementary-settings-daemon,
-  granite,
-  gtk3,
+  granite7,
+  gtk4,
+  libadwaita,
   libgee,
   libhandy,
   libportal,
@@ -23,21 +24,19 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "wingpanel-quick-settings";
-  version = "1.4.0";
+  version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "quick-settings";
-    rev = finalAttrs.version;
-    hash = "sha256-J40h/4xhs12FmaaBpQ+0/KGCtRLmP592TS3xHeoxGIE=";
+    tag = finalAttrs.version;
+    hash = "sha256-nJyIh9AN94z3ZzdkJHVmfCakrxes6fZ0N4/Fj5dX+Ug=";
   };
 
-  patches = [
-    # We no longer ship Pantheon X11 session in NixOS.
-    # https://github.com/elementary/session-settings/issues/91
-    # https://github.com/elementary/session-settings/issues/82
-    ./hide-onscreen-keyboard-settings.patch
-  ];
+  strictDeps = true;
+  __structuredAttrs = true;
+
+  depsBuildBuild = [ pkg-config ];
 
   nativeBuildInputs = [
     glib # glib-compile-resources
@@ -52,8 +51,9 @@ stdenv.mkDerivation (finalAttrs: {
     accountsservice
     elementary-settings-daemon # for prefers-color-scheme
     glib
-    granite
-    gtk3
+    granite7
+    gtk4
+    libadwaita
     libgee
     libhandy
     libportal

@@ -10,22 +10,32 @@
   libadwaita,
   libgee,
   gettext,
+  pantheon-wayland,
   glib,
   granite7,
   gtk4,
   switchboard,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "switchboard-plug-display";
-  version = "8.0.3";
+  version = "9.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "settings-display";
-    rev = version;
-    hash = "sha256-5erlD+w9KN1/mbajdnQyevFm+uYavLYx7NsIbf85BVc=";
+    tag = finalAttrs.version;
+    hash = "sha256-FVv5H72Ywr7lpasDsgaSiDlmWQIvdjQQtpWeaJ9oRcI=";
   };
+
+  patches = [
+    # Mutter offers a "variable" refresh-rate-mode variant of every mode on
+    # VRR capable monitors. Add a "Variable Refresh Rate" switch per display
+    # that swaps between the fixed and variable variant of the current mode,
+    # only list refresh rates of the selected kind, and keep variable modes
+    # out of mirroring.
+    ./feature-add-variable-refresh-rate-switch.patch
+  ];
 
   nativeBuildInputs = [
     gettext # msgfmt
@@ -41,6 +51,7 @@ stdenv.mkDerivation rec {
     gtk4
     libadwaita
     libgee
+    pantheon-wayland
     switchboard
   ];
 
@@ -55,4 +66,4 @@ stdenv.mkDerivation rec {
     platforms = lib.platforms.linux;
     teams = [ lib.teams.pantheon ];
   };
-}
+})

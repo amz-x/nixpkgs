@@ -19,14 +19,14 @@
   libshumate,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "elementary-tasks";
   version = "8.0.0";
 
   src = fetchFromGitHub {
     owner = "elementary";
     repo = "tasks";
-    rev = version;
+    rev = finalAttrs.version;
     hash = "sha256-rQEDd2yPvpX5W1FiaaDKVrqqWtXUvTubJQvNlsO4gH4=";
   };
 
@@ -62,4 +62,4 @@ stdenv.mkDerivation rec {
     teams = [ lib.teams.pantheon ];
     mainProgram = "io.elementary.tasks";
   };
-}
+})

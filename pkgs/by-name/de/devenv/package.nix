@@ -4,6 +4,7 @@
   useMoldLinker,
   fetchFromGitHub,
   gitMinimal,
+  libgit2,
   makeBinaryWrapper,
   cmake,
   installShellFiles,
@@ -43,6 +44,8 @@ let
   nix_components = (nixVersions.nixComponents_2_36.overrideSource devenvNixSrc).overrideScope (
     finalScope: prevScope: {
       version = devenvNixVersion;
+      # nixComponents_git uses libgit2_2, whose API the 2.35 fork predates.
+      inherit libgit2;
     }
   );
   buildRustPackage = rustPlatform.buildRustPackage.override {
